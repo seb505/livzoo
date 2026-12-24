@@ -24,7 +24,17 @@ $("stripe-onboard").addEventListener("click",async()=>{
   button.disabled=false;renderStripeState();
  }
 });
-async function boot(){const {data:{user:u}}=await db.auth.getUser();user=u;if(!user){$("auth-panel").hidden=false;$("merchant-dashboard").hidden=true;return;}const {data,error}=await db.from("stores").select("id,name,status,accepts_orders,city,stripe_account_id,stripe_onboarding_status,stripe_charges_enabled,stripe_payouts_enabled,stripe_details_submitted").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();if(error){$("auth-message").textContent="Erreur de chargement : "+error.message;return;}if(!data){$("auth-panel").hidden=false;$("merchant-dashboard").hidden=true;$("auth-message").textContent="Aucune boutique n'est encore associée à ce compte. Envoyez d'abord votre candidature.";return;}store=data;renderStripeState();$("auth-panel").hidden=true;$("merchant-dashboard").hidden=false;$("store-name").textContent=store.name;$("store-state").textContent=(store.city||"")+(store.accepts_orders?" · Commandes activées":" · Boutique non ouverte");$("store-warning").hidden=store.status==="active"&&store.accepts_orders;await loadCategories();await loadProducts();await loadOrders();}
+async function boot(){const {data:{user:u}}=await db.auth.getUser();user=u;if(!user){$("auth-panel").hidden=false;$("merchant-dashboard").hidden=true;return;}const {data,error}=await db.from("stores").select("id,name,status,accepts_orders,city,stripe_account_id,stripe_onboarding_status,stripe_charges_enabled,stripe_payouts_enabled,stripe_details_submitted").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();if(error){$("auth-message").textContent="Erreur de chargement : "+error.message;return;}if(!data){$("auth-panel").hidden=false;$("merchant-dashboard").hidden=true;$("auth-message").textContent="Aucune boutique n'est encore associée à ce compte. Envoyez d'abord votre candidature.";return;}store=data;
+ if(store.stripe_account_id){
+  const {data:stripeData}=await db.functions.invoke("merchant-stripe-onboarding",{body:{action:"status"}});
+  if(stripeData&&!stripeData.error){
+   store.stripe_charges_enabled=!!stripeData.charges_enabled;
+   store.stripe_payouts_enabled=!!stripeData.payouts_enabled;
+   store.stripe_details_submitted=!!stripeData.details_submitted;
+   store.stripe_onboarding_status=stripeData.status||store.stripe_onboarding_status;
+  }
+ }
+ renderStripeState();$("auth-panel").hidden=true;$("merchant-dashboard").hidden=false;$("store-name").textContent=store.name;$("store-state").textContent=(store.city||"")+(store.accepts_orders?" · Commandes activées":" · Boutique non ouverte");$("store-warning").hidden=store.status==="active"&&store.accepts_orders;await loadCategories();await loadProducts();await loadOrders();}
 const orderLabels={pending:"Nouvelle",accepted:"Acceptée",preparing:"En préparation",ready:"Prête",assigned:"Livreur assigné",picked_up:"Récupérée",delivering:"En livraison",delivered:"Livrée",cancelled:"Refusée",refunded:"Remboursée",disputed:"Litige"};
 async function loadOrders(){
  const host=$("order-list");host.innerHTML='<p class="muted">Chargement…</p>';
