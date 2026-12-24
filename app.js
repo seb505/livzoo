@@ -1,9 +1,13 @@
 document.getElementById("year").textContent=new Date().getFullYear();
-const search=document.getElementById("search");
-const clear=document.getElementById("clear");
-const cards=[...document.querySelectorAll(".category")];
-const empty=document.getElementById("empty");
+const search=document.getElementById("search"),clear=document.getElementById("clear"),cards=[...document.querySelectorAll(".category")],empty=document.getElementById("empty"),toast=document.getElementById("toast");
+function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove("show"),3200);}
 function filterCategories(){const q=search.value.trim().toLocaleLowerCase("fr");let shown=0;for(const card of cards){const match=(card.dataset.search+" "+card.innerText).toLocaleLowerCase("fr").includes(q);card.hidden=!match;if(match)shown++;}empty.hidden=shown!==0;}
 search.addEventListener("input",filterCategories);
 clear.addEventListener("click",()=>{search.value="";filterCategories();search.focus();});
+const locate=document.getElementById("locate-me");
+locate.addEventListener("click",()=>{if(!("geolocation"in navigator)){notify("La géolocalisation n'est pas disponible sur ce téléphone.");return;}locate.disabled=true;locate.textContent="Recherche…";navigator.geolocation.getCurrentPosition(pos=>{locate.disabled=false;locate.textContent="Me localiser";document.getElementById("zone-status").textContent="Position détectée. Vérification de la zone à venir.";notify("Position détectée. La couverture LIVZOO sera confirmée à l'ouverture.");},err=>{locate.disabled=false;locate.textContent="Me localiser";notify(err.code===1?"Autorise la localisation dans Chrome pour utiliser cette fonction.":"Position indisponible. Tu peux continuer avec Delle.");},{enableHighAccuracy:false,timeout:9000,maximumAge:60000});});
+let installPrompt=null;const installButton=document.getElementById("install-app");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;installButton.hidden=false;});
+installButton.addEventListener("click",async()=>{if(!installPrompt){notify("Dans Chrome : menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».");return;}installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;if(choice.outcome==="accepted")notify("L'installation de LIVZOO a été lancée.");});
+window.addEventListener("appinstalled",()=>{installButton.hidden=true;notify("LIVZOO est installée sur ton téléphone.");});
 if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker indisponible",error)));}
