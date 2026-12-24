@@ -30,11 +30,26 @@ function renderCompare(){
 }
 function renderCompareSummary(){
  const box=$("compare-summary");if(!box)return;
- if(!compareState.size){box.innerHTML='<strong>Ton panier comparatif</strong><p>Sélectionne des produits pour calculer les totaux par magasin.</p>';return;}
- const selected=observedPrices.filter(p=>compareState.has(p.ean?"ean:"+p.ean:"ref:"+[p.brand||"",p.product_name,p.quantity_label||""].join("|").toLocaleLowerCase("fr")));
- const stores=[...new Set(selected.map(p=>p.store_name))];
- const totals=stores.map(store=>{const rows=selected.filter(p=>p.store_name===store);const covered=new Set(rows.map(p=>p.product_name.toLocaleLowerCase("fr")));return {store,rows,total:rows.reduce((n,p)=>n+p.price_cents,0),coverage:covered.size};}).sort((a,b)=>a.total-b.total);
- box.innerHTML='<strong>Comparaison de ton panier ('+compareState.size+' produits)</strong>'+totals.map(t=>'<div class="compare-total-row"><span>'+esc(t.store)+'<small>'+t.coverage+'/'+compareState.size+' références trouvées</small></span><b>'+cents(t.total)+'</b></div>').join("")+'<p class="compare-note">Un total partiel n’est pas comparable à un panier complet. Les frais LIVZOO sont calculés séparément au devis : commission 10 %, livraison et frais de service selon les paramètres applicables.</p>';
+ if(!compareState.size){box.innerHTML='<strong>Ton panier comparatif</strong><p>Sélectionne des produits pour calculer le meilleur panier et la répartition par magasin.</p>';return;}
+ const selectedKeys=[...compareState];
+ const selected=selectedKeys.map(key=>observedPrices.filter(p=>(p.ean?"ean:"+p.ean:"ref:"+[p.brand||"",p.product_name,p.quantity_label||""].join("|").toLocaleLowerCase("fr"))===key));
+ const assignments=selected.map(rows=>rows.slice().sort((a,b)=>a.price_cents-b.price_cents)[0]).filter(Boolean);
+ const splitTotal=assignments.reduce((n,p)=>n+p.price_cents,0);
+ const splitStores=[...new Set(assignments.map(p=>p.store_name))];
+ const coverage=assignments.length;
+ const singleStores=[...new Set(observedPrices.map(p=>p.store_name))].map(store=>{
+  const rows=selected.map(group=>group.filter(p=>p.store_name===store).sort((a,b)=>a.price_cents-b.price_cents)[0]);
+  const found=rows.filter(Boolean);
+  return {store,found,total:found.reduce((n,p)=>n+p.price_cents,0),complete:found.length===selected.length};
+ }).sort((a,b)=>a.total-b.total);
+ const complete=singleStores.filter(x=>x.complete);
+ const cheapestComplete=complete[0];
+ const rowsByStore=splitStores.map(store=>{const rows=assignments.filter(p=>p.store_name===store);return {store,rows,total:rows.reduce((n,p)=>n+p.price_cents,0)};});
+ box.innerHTML='<strong>Meilleure répartition de ton panier ('+coverage+'/'+selected.length+' produits avec prix)</strong>'+
+ '<div class="split-total"><span>Prix produits en répartissant les achats</span><b>'+cents(splitTotal)+'</b></div>'+
+ rowsByStore.map(t=>'<div class="compare-total-row"><span>'+esc(t.store)+'<small>'+t.rows.length+' produit(s)</small></span><b>'+cents(t.total)+'</b></div>').join("")+
+ (cheapestComplete?'<div class="single-store-best"><span>Tout acheter dans '+esc(cheapestComplete.store)+'</span><b>'+cents(cheapestComplete.total)+'</b></div>':'<p class="compare-note">Aucun magasin ne possède un prix relevé pour toutes les références sélectionnées.</p>')+
+ '<p class="compare-note">Le panier réparti choisit le prix relevé le plus bas pour chaque produit. Il peut impliquer plusieurs déplacements et livraisons. Les frais de livraison, le service et la commission LIVZOO ne sont pas inclus ici : ils seront ajoutés seulement selon les conditions réelles du parcours choisi. Les disponibilités restent à confirmer.</p>';
 }
-async function loadObservedPrices(){const host=$("compare-product-list");if(!host)return;try{const {data,error}=await db.from("store_price_observations").select("product_name,brand,quantity_label,unit_price_label,store_name,store_address,price_cents,source_url,source_type,observed_at,valid_until,availability_status").or("valid_until.is.null,valid_until.gte."+new Date().toISOString().slice(0,10)).order("product_name").limit(150);if(error)throw error;observedPrices=data||[];renderCompare();}catch(e){host.innerHTML='<p class="empty-shop">Les prix ne sont pas disponibles pour le moment. Réessaie plus tard.</p>';console.warn("Comparateur prix",e);}}
+async function loadObservedPrices(){const host=$("compare-product-list");if(!host)return;try{const {data,error}=await db.from("store_price_observations").select("product_name,brand,quantity_label,unit_price_label,store_name,store_address,price_cents,source_url,source_type,observed_at,valid_until,availability_status,ean,normalized_product_key,price_confidence").or("valid_until.is.null,valid_until.gte."+new Date().toISOString().slice(0,10)).order("product_name").limit(150);if(error)throw error;observedPrices=data||[];renderCompare();}catch(e){host.innerHTML='<p class="empty-shop">Les prix ne sont pas disponibles pour le moment. Réessaie plus tard.</p>';console.warn("Comparateur prix",e);}}
 loadObservedPrices();
