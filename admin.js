@@ -27,7 +27,7 @@ async function loadDashboard(){
  if(oc||sc||pc){$("data-error").textContent="Les compteurs n'ont pas pu être chargés.";return;}
  $("orders-count").textContent=orderCount??0;$("stores-count").textContent=storeCount??0;$("pending-count").textContent=pendingCount??0;$("tickets-count").textContent=tickets.count??0;
  if(!orders.data.length){$("orders").innerHTML='<p class="muted">Aucune commande enregistrée pour le moment.</p>';}else{
-  $("orders").innerHTML='<table><thead><tr><th>Référence</th><th>Statut</th><th>Total</th><th>Date</th></tr></thead><tbody>'+orders.data.map(o=>'<tr><td>'+o.id.slice(0,8).toUpperCase()+'</td><td><span class="status">'+o.status+'</span></td><td>'+(o.total_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+'</td><td>'+new Date(o.created_at).toLocaleString("fr-FR")+'</td></tr>').join("")+'</tbody></table>';
+  $("orders").innerHTML='<table><thead><tr><th>Référence</th><th>Statut</th><th>Total</th><th>Date</th><th>Action</th></tr></thead><tbody>'+orders.data.map(o=>'<tr><td>'+o.id.slice(0,8).toUpperCase()+'</td><td><select class="status-select" data-order="'+o.id+'" aria-label="Statut commande">'+["pending","accepted","preparing","ready","assigned","picked_up","delivering","delivered","cancelled","refunded","disputed"].map(v=>'<option value="'+v+'" '+(o.status===v?'selected':'')+'>'+v+'</option>').join("")+'</select></td><td>'+(o.total_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+'</td><td>'+new Date(o.created_at).toLocaleString("fr-FR")+'</td><td><button class="save-status" data-order="'+o.id+'">Enregistrer</button></td></tr>').join("")+'</tbody></table>';
  }
  if(!stores.data.length){$("stores").innerHTML='<p class="muted">Aucun commerçant enregistré. Les premiers partenaires pourront être ajoutés à l'ouverture du réseau.</p>';}else{
   $("stores").innerHTML=stores.data.map(s=>'<div class="store"><div><b>'+escapeHtml(s.name)+'</b><small>'+escapeHtml(s.city||"Ville non renseignée")+'</small></div><span class="status">'+s.status+(s.accepts_orders?" · commandes actives":"")+'</span></div>').join("");
@@ -38,3 +38,12 @@ $("login-form").addEventListener("submit",async e=>{e.preventDefault();$("login-
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin("Session fermée.");});
 $("refresh").addEventListener("click",loadDashboard);
 verifySession();
+$("orders").addEventListener("click",async e=>{
+ const button=e.target.closest(".save-status");if(!button)return;
+ const id=button.dataset.order;const select=$("orders").querySelector('.status-select[data-order="'+id+'"]');
+ button.disabled=true;button.textContent="…";
+ const {error}=await db.from("orders").update({status:select.value,updated_at:new Date().toISOString()}).eq("id",id);
+ button.disabled=false;button.textContent="Enregistrer";
+ if(error){$("data-error").textContent="Modification refusée : "+error.message;return;}
+ $("data-error").textContent="Statut de commande mis à jour.";await loadDashboard();
+});
