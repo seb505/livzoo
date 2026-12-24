@@ -32,7 +32,7 @@ async function loadDashboard(){
  const {data:applications,error:appError}=await db.from("merchant_applications").select("id,business_name,contact_name,email,phone,city,postal_code,business_type,status,created_at").order("created_at",{ascending:false}).limit(30);
  if(appError){$("applications").innerHTML='<p class="muted">Candidatures indisponibles : '+escapeHtml(appError.message)+'</p>';}else if(!applications.length){$("applications").innerHTML='<p class="muted">Aucune candidature reçue pour le moment.</p>';}else{$("applications").innerHTML=applications.map(a=>'<div class="store"><div><b>'+escapeHtml(a.business_name)+'</b><small>'+escapeHtml(a.contact_name)+' · '+escapeHtml(a.city)+' '+escapeHtml(a.postal_code)+' · '+escapeHtml(a.phone)+'</small><small>'+escapeHtml(a.email)+' · '+escapeHtml(a.business_type)+'</small></div><span class="status">'+escapeHtml(a.status)+'</span>'+(a.status==="pending"||a.status==="reviewing"?'<div class="application-actions"><button class="approve-application" data-application="'+a.id+'">Valider</button><button class="reject-application" data-application="'+a.id+'">Refuser</button></div>':"")+'</div>').join("");}
  if(!stores.data.length){$("stores").innerHTML='<p class="muted">Aucun commerçant enregistré. Les premiers partenaires pourront être ajoutés à l'ouverture du réseau.</p>';}else{
-  $("stores").innerHTML=stores.data.map(s=>'<div class="store"><div><b>'+escapeHtml(s.name)+'</b><small>'+escapeHtml(s.city||"Ville non renseignée")+'</small></div><span class="status">'+s.status+(s.accepts_orders?" · commandes actives":"")+'</span></div>').join("");
+  $("stores").innerHTML=stores.data.map(s=>'<div class="store"><div><b>'+escapeHtml(s.name)+'</b><small>'+escapeHtml(s.city||"Ville non renseignée")+'</small></div><span class="status">'+s.status+(s.accepts_orders?" · commandes actives":s.status==="active"?" · catalogue public":" · non publié")+'</span>'+(s.status!=="active"?'<button class="publish-store" data-store="'+s.id+'">Publier le catalogue</button>':"")+(s.status==="active"?'<a class="store-share" href="./store.html?id='+encodeURIComponent(s.id)+'" target="_blank" rel="noopener">Ouvrir la boutique ↗</a>':"")+'</div>').join("");
  }
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -57,5 +57,14 @@ $("applications").addEventListener("click",async e=>{
  const {data,error}=await db.rpc("livzoo_review_merchant_application",{p_application_id:button.dataset.application,p_decision:decision});
  if(error){button.disabled=false;button.textContent=decision==="approved"?"Valider":"Refuser";$("data-error").textContent="Action impossible : "+error.message;return;}
  $("data-error").textContent=decision==="approved"?"Commerce validé. Boutique créée en attente d'activation.":"Candidature refusée.";
+ await loadDashboard();
+});
+$("stores").addEventListener("click",async e=>{
+ const button=e.target.closest(".publish-store");if(!button)return;
+ if(!confirm("Publier le catalogue de ce commerce ? Les commandes resteront désactivées."))return;
+ button.disabled=true;button.textContent="Publication…";
+ const {error}=await db.from("stores").update({status:"active",accepts_orders:false}).eq("id",button.dataset.store);
+ if(error){button.disabled=false;button.textContent="Publier le catalogue";$("data-error").textContent="Publication impossible : "+error.message;return;}
+ $("data-error").textContent="Catalogue publié. La boutique est maintenant visible, sans ouverture des commandes.";
  await loadDashboard();
 });
