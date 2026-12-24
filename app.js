@@ -11,3 +11,18 @@ window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();ins
 installButton.addEventListener("click",async()=>{if(!installPrompt){notify("Dans Chrome : menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».");return;}installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;if(choice.outcome==="accepted")notify("L'installation de LIVZOO a été lancée.");});
 window.addEventListener("appinstalled",()=>{installButton.hidden=true;notify("LIVZOO est installée sur ton téléphone.");});
 if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker indisponible",error)));}
+const PUBLIC_SUPABASE_URL="https://fgiblwnwmrhjvepbqedn.supabase.co";
+const PUBLIC_SUPABASE_KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-";
+const storeList=document.getElementById("store-list");
+function escapeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+async function loadPartnerStores(){
+ if(!storeList||!window.supabase){if(storeList)storeList.innerHTML='<div class="store-empty">Le catalogue est momentanément indisponible. Réessaie dans un instant.</div>';return;}
+ try{
+  const client=window.supabase.createClient(PUBLIC_SUPABASE_URL,PUBLIC_SUPABASE_KEY);
+  const {data,error}=await client.from("stores").select("id,name,description,city,postal_code,accepts_orders").eq("status","active").eq("accepts_orders",true).order("name",{ascending:true}).limit(30);
+  if(error)throw error;
+  if(!data||data.length===0){storeList.innerHTML='<div class="store-empty"><strong>Le réseau de partenaires se construit.</strong><br>Aucun commerce n’a encore activé la prise de commandes. Les commerces apparaîtront ici dès leur validation. Pas de faux magasins, promis.</div>';return;}
+  storeList.innerHTML=data.map(store=>'<article class="store-card"><h3>'+escapeText(store.name)+'</h3><p>'+escapeText(store.description||"Commerce partenaire LIVZOO.")+'</p><div class="store-city">📍 '+escapeText([store.postal_code,store.city].filter(Boolean).join(" "))+'</div><span class="store-open">Prise de commandes activée</span></article>').join("");
+ }catch(error){console.warn("Catalogue partenaires:",error);storeList.innerHTML='<div class="store-empty">Impossible de charger les commerces pour le moment. Réessaie plus tard.</div>';}
+}
+loadPartnerStores();
