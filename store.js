@@ -13,7 +13,7 @@ $("checkout-pay").addEventListener("click",async()=>{
  const lines=Object.entries(cart).filter(([id,q])=>products.some(p=>p.id===id)&&Number(q)>0).map(([product_id,quantity])=>({product_id,quantity:Number(quantity)}));
  if(!lines.length){checkoutMessage("Votre panier est vide.",true);return;}
  const fields=["address-name","address-phone","address-street","address-postal","address-city"];
- for(const id of fields){if(!$ (id).value.trim()){checkoutMessage("Complétez tous les champs obligatoires de l'adresse.",true);$(id).focus();return;}}
+ for(const id of fields){if(!$(id).value.trim()){checkoutMessage("Complétez tous les champs obligatoires de l'adresse.",true);$(id).focus();return;}}
  const button=$("checkout-pay");button.disabled=true;button.textContent="Préparation de la commande…";checkoutMessage("Vérification des tarifs et de la disponibilité…");
  try{
   const {data:address,error:addressError}=await db.from("customer_addresses").insert({user_id:user.id,recipient_name:$("address-name").value.trim(),phone:$("address-phone").value.trim(),street:$("address-street").value.trim(),postal_code:$("address-postal").value.trim(),city:$("address-city").value.trim(),additional_info:$("address-extra").value.trim()||null,is_default:false}).select("id").single();
