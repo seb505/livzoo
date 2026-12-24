@@ -1,4 +1,4 @@
-const CACHE='livzoo-static-v21';
+const CACHE='livzoo-static-v22';
 const ASSETS=[
  './','./index.html','./styles.css','./app.js','./manifest.webmanifest','./assets/icon.svg',
  './partner.html','./partner.css','./partner.js',
@@ -16,4 +16,22 @@ self.addEventListener('fetch',event=>{
   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
   return response;
  }).catch(()=>caches.match('./index.html'))));
+});
+self.addEventListener('push',event=>{
+ let payload={title:'LIVZOO',body:'Vous avez une nouvelle mise à jour.',url:'./notifications.html'};
+ try{payload={...payload,...(event.data?event.data.json():{})};}catch{}
+ event.waitUntil(self.registration.showNotification(String(payload.title||'LIVZOO'),{
+  body:String(payload.body||'Vous avez une nouvelle mise à jour.'),
+  icon:'./assets/icon.svg',badge:'./assets/icon.svg',
+  data:{url:typeof payload.url==='string'&&payload.url.startsWith('/')?payload.url:'./notifications.html'},
+  tag:payload.tag||'livzoo-update',renotify:false
+ }));
+});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ const target=event.notification.data?.url||'./notifications.html';
+ event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>{
+  for(const client of clients){if('focus'in client)return client.navigate(target).then(c=>c?.focus());}
+  return self.clients.openWindow(target);
+ }));
 });
