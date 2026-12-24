@@ -27,6 +27,29 @@ async function loadPartnerStores(){
 }
 loadPartnerStores();
 
+const localDirectory=[["Datira Café Restaurant","Restaurant • café","2 Place Raymond Forni, 90100 Delle","+33 3 84 36 09 68"],["Restaurant Viyane","Restaurant • pizzeria","15 Rue Saint-Nicolas, 90100 Delle","+33 3 84 19 09 11"],["Solo Pinsa","Restaurant • pinsa","27 Avenue du Général de Gaulle, 90100 Delle","+33 6 62 37 05 05"],["Intermarché SUPER Delle","Supermarché","37 Faubourg de Belfort, 90100 Delle","+33 3 84 56 49 90"],["Le Comptoir de Paul","Épicerie fine • traiteur","Promenade Aurélie Lopez, 90100 Delle","+33 6 45 38 49 62"],["Des Racines et des Fleurs","Fleuriste","20 Grande Rue, 90100 Delle","+33 3 84 55 06 17"],["Les Petites Gourmandises","Pâtisserie • chocolaterie","4 Grande Rue, 90100 Delle","+33 9 78 80 14 05"],["Jardin d’Eve","Boulangerie artisanale • ferme","15 Rue Jean Moulin, 90100 Delle","+33 7 68 79 41 56"],["L’Écrevisse","Restaurant","Florimont, 90100 Florimont","+33 3 84 19 42 39"],["Ferme de Saint-André • Bidaux Sylvestre","Producteur • vente à la ferme","Ferme Saint-André, 90100 Florimont","+33 3 84 29 61 73"],["Boulangerie Pâtisserie Demeusy","Boulangerie • café","Rue du Général Leclerc, 90600 Grandvillars","+33 3 84 23 58 44"],["Pâtisserie Boulangerie Tumay","Boulangerie • pâtisserie","2 Place du 18 Novembre 1944, 90600 Grandvillars","+33 3 84 23 52 27"],["Le Convivial","Restaurant","44 Rue du Général Leclerc, 90600 Grandvillars","+33 3 84 26 84 05"],["Il Trullo","Épicerie fine italienne","1 Place du 18 Novembre 1944, 90600 Grandvillars","+33 9 78 80 26 23"],["Au Crémeuhhh Comtois","Fromagerie • épicerie fine","17 Rue du Général Leclerc, 90600 Grandvillars","+33 9 87 36 15 72"],["Boucherie Roth","Boucherie • charcuterie","ZAC des Grands, 90600 Grandvillars","+33 3 84 56 57 10"],["Le Tie Break","Restaurant • traiteur","4 Rue Pierre de Coubertin, 90600 Grandvillars","+33 3 84 27 83 50"],["O’Souverain","Restaurant • restauration rapide","4 Rue du 18 Novembre, 90500 Beaucourt","+33 3 84 22 50 40"],["Le Marché des Coucous","Boucherie • fromagerie • épicerie fine","1 Place de la République, 90500 Beaucourt","+33 3 84 22 76 73"],["U Express Beaucourt","Supermarché","Rue Alfred Péchin, 90500 Beaucourt","+33 3 84 56 59 03"],["Café du Commerce chez Céline","Café • bar PMU","20 Rue Pierre Beucler, 90500 Beaucourt","+33 3 84 29 07 46"]];
+const directoryGrid=document.getElementById("directory-grid");
+if(directoryGrid){
+ const directorySearch=document.getElementById("directory-search");
+ const directoryCity=document.getElementById("directory-city");
+ const directoryCount=document.getElementById("directory-count");
+ const drawDirectory=()=>{
+  const q=(directorySearch.value||"").trim().toLocaleLowerCase("fr");
+  const city=directoryCity.value;
+  const filtered=localDirectory.filter(item=>(!city||item[2].includes(city))&&(!q||item.join(" ").toLocaleLowerCase("fr").includes(q)));
+  directoryGrid.innerHTML=filtered.map(item=>{
+   const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(item[0]+" "+item[2]);
+   return '<article class="directory-card"><div class="directory-card-top"><span class="directory-icon">⌖</span><span class="directory-status">FICHE LOCALE</span></div><h3>'+escapeText(item[0])+'</h3><p class="directory-type">'+escapeText(item[1])+'</p><p class="directory-address">'+escapeText(item[2])+'</p><div class="directory-actions"><a href="tel:'+escapeText(item[3].replace(/\s/g,""))+'">Appeler</a><a href="'+maps+'" target="_blank" rel="noopener">Voir la carte ↗</a></div></article>';
+  }).join("");
+  directoryCount.textContent=filtered.length+" commerce(s) référencé(s) dans cet annuaire.";
+  if(!filtered.length)directoryGrid.innerHTML='<p class="store-empty">Aucun commerce ne correspond à cette recherche.</p>';
+ };
+ directorySearch.addEventListener("input",drawDirectory);
+ directoryCity.addEventListener("change",drawDirectory);
+ drawDirectory();
+}
+
+
 document.querySelectorAll(".category").forEach(card=>card.addEventListener("click",()=>{const title=card.querySelector("b")?.textContent||"";search.value=title;filterCategories();document.getElementById("explorer").scrollIntoView({behavior:"smooth"});notify("Catégorie sélectionnée : "+title+". Les partenaires seront affichés dès leur activation.");}));
 document.querySelectorAll(".mobile-nav a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".mobile-nav a").forEach(item=>item.classList.remove("active"));link.classList.add("active");}));
 const sections=[...document.querySelectorAll("main section[id], main#accueil")];
