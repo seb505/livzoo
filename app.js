@@ -70,7 +70,7 @@ if(directoryGrid){
   const filtered=localDirectory.filter(item=>(!city||item[2].includes(city))&&(!q||item.join(" ").toLocaleLowerCase("fr").includes(q)));
   directoryGrid.innerHTML=filtered.map(item=>{
    const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(item[0]+" "+item[2]);
-   return '<article class="directory-card"><div class="directory-card-top"><span class="directory-icon">⌖</span><span class="directory-status">FICHE LOCALE</span></div><h3>'+escapeText(item[0])+'</h3><p class="directory-type">'+escapeText(item[1])+'</p><p class="directory-address">'+escapeText(item[2])+'</p><div class="directory-actions"><a href="tel:'+escapeText(item[3].replace(/\s/g,""))+'">Appeler</a><a href="'+maps+'" target="_blank" rel="noopener">Voir la carte ↗</a></div></article>';
+   return '<article class="directory-card"><div class="directory-card-top"><span class="directory-icon">⌖</span><span class="directory-status">FICHE LOCALE</span></div><h3>'+escapeText(item[0])+'</h3><p class="directory-type">'+escapeText(item[1])+'</p><p class="directory-address">'+escapeText(item[2])+'</p><div class="directory-actions">'+(item[3]?'<a href="tel:'+escapeText(item[3].replace(/\s/g,""))+'">Appeler</a>':'')+'<a href="'+maps+'" target="_blank" rel="noopener">Voir la carte ↗</a></div></article>';
   }).join("");
   directoryCount.textContent=filtered.length+" commerce(s) référencé(s) dans cet annuaire.";
   if(!filtered.length)directoryGrid.innerHTML='<p class="store-empty">Aucun commerce ne correspond à cette recherche.</p>';
