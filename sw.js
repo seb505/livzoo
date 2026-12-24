@@ -1,9 +1,10 @@
-const CACHE='livzoo-static-v9';
+const CACHE='livzoo-static-v10';
 const ASSETS=[
  './','./index.html','./styles.css','./app.js','./manifest.webmanifest','./assets/icon.svg',
  './partner.html','./partner.css','./partner.js',
  './merchant.html','./merchant.css','./merchant.js',
  './store.html','./store.css','./store.js',
+ './request.html','./request.css','./request.js',
  './admin.html','./admin.css','./admin.js'
 ];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
