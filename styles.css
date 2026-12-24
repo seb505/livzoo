@@ -75,3 +75,7 @@ footer{border-top:1px solid #ffffff17;padding:25px 0 30px}.footer-main,.footer-b
 .directory-actions a.directory-order{flex:1;text-align:center;border-color:transparent;background:var(--lime);color:#142331;font-weight:900}
 @media(max-width:650px){.directory-grid{grid-template-columns:1fr;gap:12px}.directory-cover{min-height:92px}.directory-card-content{padding:14px}.directory-card h3{font-size:15px}.directory-actions a{font-size:9px}}
 @media(max-width:650px){.mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr));padding-left:4px;padding-right:4px}.mobile-nav a{font-size:8px}.mobile-nav a span{font-size:18px}}
+
+/* Accès profil visible directement dans le premier écran mobile */
+.profile-cta{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid #b8f36b70;border-radius:12px;background:#b8f36b12;color:var(--lime);font-size:12px;font-weight:900;text-decoration:none;white-space:nowrap}.profile-cta span{font-size:17px}
+@media(max-width:650px){.hero-actions{flex-wrap:wrap;gap:10px}.profile-cta{padding:11px 13px;font-size:11px}.hero{padding-top:38px}}
