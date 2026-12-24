@@ -35,7 +35,8 @@ $("purchase-requests")?.addEventListener("click",async e=>{
  $("data-error").textContent=unavailable?"Demande marquée indisponible.":start?"Achat placé en préparation.":dispatch?"Achat réel enregistré, livraison démarrée.":delivered?"Livraison confirmée.":"Devis calculé automatiquement avec 10 % de commission LIVZOO, frais de service et livraison.";
  await loadPurchaseRequests();
 });
-\nasync function loadDashboard(){
+
+async function loadDashboard(){
  $("data-error").textContent="";
  const [orders,stores,tickets]=await Promise.all([
   db.from("orders").select("id,status,total_cents,created_at,store_id").order("created_at",{ascending:false}).limit(12),
