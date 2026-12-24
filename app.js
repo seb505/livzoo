@@ -28,6 +28,37 @@ async function loadPartnerStores(){
 loadPartnerStores();
 
 const localDirectory=[["Datira Café Restaurant","Restaurant • café","2 Place Raymond Forni, 90100 Delle","+33 3 84 36 09 68"],["Restaurant Viyane","Restaurant • pizzeria","15 Rue Saint-Nicolas, 90100 Delle","+33 3 84 19 09 11"],["Solo Pinsa","Restaurant • pinsa","27 Avenue du Général de Gaulle, 90100 Delle","+33 6 62 37 05 05"],["Intermarché SUPER Delle","Supermarché","37 Faubourg de Belfort, 90100 Delle","+33 3 84 56 49 90"],["Le Comptoir de Paul","Épicerie fine • traiteur","Promenade Aurélie Lopez, 90100 Delle","+33 6 45 38 49 62"],["Des Racines et des Fleurs","Fleuriste","20 Grande Rue, 90100 Delle","+33 3 84 55 06 17"],["Les Petites Gourmandises","Pâtisserie • chocolaterie","4 Grande Rue, 90100 Delle","+33 9 78 80 14 05"],["Jardin d’Eve","Boulangerie artisanale • ferme","15 Rue Jean Moulin, 90100 Delle","+33 7 68 79 41 56"],["L’Écrevisse","Restaurant","Florimont, 90100 Florimont","+33 3 84 19 42 39"],["Ferme de Saint-André • Bidaux Sylvestre","Producteur • vente à la ferme","Ferme Saint-André, 90100 Florimont","+33 3 84 29 61 73"],["Boulangerie Pâtisserie Demeusy","Boulangerie • café","Rue du Général Leclerc, 90600 Grandvillars","+33 3 84 23 58 44"],["Pâtisserie Boulangerie Tumay","Boulangerie • pâtisserie","2 Place du 18 Novembre 1944, 90600 Grandvillars","+33 3 84 23 52 27"],["Le Convivial","Restaurant","44 Rue du Général Leclerc, 90600 Grandvillars","+33 3 84 26 84 05"],["Il Trullo","Épicerie fine italienne","1 Place du 18 Novembre 1944, 90600 Grandvillars","+33 9 78 80 26 23"],["Au Crémeuhhh Comtois","Fromagerie • épicerie fine","17 Rue du Général Leclerc, 90600 Grandvillars","+33 9 87 36 15 72"],["Boucherie Roth","Boucherie • charcuterie","ZAC des Grands, 90600 Grandvillars","+33 3 84 56 57 10"],["Le Tie Break","Restaurant • traiteur","4 Rue Pierre de Coubertin, 90600 Grandvillars","+33 3 84 27 83 50"],["O’Souverain","Restaurant • restauration rapide","4 Rue du 18 Novembre, 90500 Beaucourt","+33 3 84 22 50 40"],["Le Marché des Coucous","Boucherie • fromagerie • épicerie fine","1 Place de la République, 90500 Beaucourt","+33 3 84 22 76 73"],["U Express Beaucourt","Supermarché","Rue Alfred Péchin, 90500 Beaucourt","+33 3 84 56 59 03"],["Café du Commerce chez Céline","Café • bar PMU","20 Rue Pierre Beucler, 90500 Beaucourt","+33 3 84 29 07 46"]];
+
+localDirectory.push(
+ ["À Fleur de Pot","Fleuriste • compositions florales","3 Faubourg d’Alsace, 90100 Delle","+33 3 84 36 02 24"],
+ ["D’Elle Au Naturel","Magasin bio • épicerie","Promenade Aurélie Lopez, 90100 Delle","+33 3 84 36 07 69"],
+ ["A l’Attrape Rêves","Bijoux • cadeaux","Promenade Aurélie Lopez, 90100 Delle","+33 3 84 22 61 45"],
+ ["Addict Coiffure Beauté","Coiffeur","6 Grande Rue, 90100 Delle",""],
+ ["Ho & Go Coiffure","Coiffeur","10 Faubourg de Belfort, 90100 Delle",""],
+ ["L’Essentiel Coiffure","Coiffeur","6 Rue de la Paix, 90100 Delle",""],
+ ["X Barber","Barbier • coiffure","2 Grande Rue, 90100 Delle",""],
+ ["Krys Delle","Opticien","Rue de la Première Armée Française, 90100 Delle","+33 3 84 56 41 99"],
+ ["Optic 2000 Delle","Opticien","2B Rue Eugène Claret, 90100 Delle","+33 3 84 36 08 01"],
+ ["Bricomarché Delle","Bricolage • jardin","73 Faubourg de Belfort, 90100 Delle",""],
+ ["BâtiMarché","Matériaux • bricolage","56 Faubourg de Belfort, 90100 Delle",""],
+ ["La Civette","Tabac • presse","8 Faubourg de Belfort, 90100 Delle",""],
+ ["Boucherie Délice","Boucherie • charcuterie","24 Rue Saint-Nicolas, 90100 Delle","+33 7 58 28 92 31"],
+ ["La Bouchée de Pain","Boulangerie • pâtisserie","28 Rue Saint-Nicolas, 90100 Delle","+33 3 84 36 27 18"],
+ ["Boulangerie Grossot","Boulangerie • pâtisserie","3 Rue de l’Église, 90100 Delle","+33 3 84 56 58 42"],
+ ["Aux Dell’Ice de William","Boulangerie • pâtisserie","23 Grande Rue, 90100 Delle","+33 3 84 36 67 27"],
+ ["Marie Blachère Delle","Boulangerie • snacking","2B Rue Hubert Curien, 90100 Delle","+33 3 63 69 00 55"],
+ ["Les Nouvelles Halles","Primeur • fruits et légumes","21 Grande Rue, 90100 Delle",""],
+ ["Pisciculture du Moulin","Pisciculture • vente à emporter","10 Rue de la Libération, 90100 Delle","+33 3 84 56 31 54"],
+ ["Delkebab","Restauration rapide • kebab","8 Grande Rue, 90100 Delle",""],
+ ["Akif Pizza","Pizzeria • vente à emporter","8 Rue Saint-Nicolas, 90100 Delle","+33 9 50 16 70 85"],
+ ["Üngüt Kebab","Restauration rapide • kebab","4 Rue Eugène Claret, 90100 Delle","+33 9 86 73 34 97"],
+ ["Hostellerie des Remparts","Restaurant • cuisine française","1 Place Raymond Forni, 90100 Delle","+33 3 84 56 32 61"],
+ ["Brasserie du Faubourg","Restaurant • brasserie","45 Faubourg de Belfort, 90100 Delle","+33 9 80 66 25 68"],
+ ["Maral et David","Prêt-à-porter • accessoires","7 Avenue du Général de Gaulle, 90100 Delle","+33 3 39 02 21 97"],
+ ["HB Retouches et Maroquinerie","Couture • retouches","4 Rue de la Paix, 90100 Delle","+33 7 69 67 98 13"],
+ ["Imprimerie LBF","Imprimerie • personnalisation","10 Bis Faubourg de Belfort, 90100 Delle","+33 9 56 91 94 61"]
+);
+
 const directoryGrid=document.getElementById("directory-grid");
 if(directoryGrid){
  const directorySearch=document.getElementById("directory-search");
