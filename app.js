@@ -85,3 +85,39 @@ document.querySelectorAll(".category").forEach(card=>card.addEventListener("clic
 document.querySelectorAll(".mobile-nav a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".mobile-nav a").forEach(item=>item.classList.remove("active"));link.classList.add("active");}));
 const sections=[...document.querySelectorAll("main section[id], main#accueil")];
 if("IntersectionObserver"in window){const navLinks=[...document.querySelectorAll(".mobile-nav a")];const observer=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;const id=visible.target.id||"accueil";navLinks.forEach(link=>link.classList.toggle("active",link.getAttribute("href")==="#"+id));},{rootMargin:"-25% 0px -60% 0px",threshold:[0,.2,.5]});sections.forEach(section=>observer.observe(section));}
+
+
+/* Catalogue public de découverte : fiches produit Open Food Facts, prix magasin confirmés au devis */
+const productGrid=document.getElementById("product-grid");
+if(productGrid){
+ const productSearch=document.getElementById("product-search");
+ const productStatus=document.getElementById("catalog-status");
+ const productForm=document.getElementById("product-search-form");
+ const filters=[...document.querySelectorAll(".catalog-filters button")];
+ const money=n=>Number.isFinite(n)?n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"}):"";
+ async function searchProducts(term){
+  const q=(term||"").trim();
+  if(!q){productStatus.textContent="Saisis un produit à rechercher.";productGrid.innerHTML="";return;}
+  productStatus.textContent="Recherche de produits…";
+  productGrid.innerHTML="";
+  try{
+   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+"&search_simple=1&action=process&json=1&page_size=24&fields=product_name,brands,quantity,image_front_url,code";
+   const response=await fetch(url,{headers:{"Accept":"application/json"}});
+   if(!response.ok)throw new Error("Service catalogue indisponible");
+   const payload=await response.json();
+   const products=(payload.products||[]).filter(p=>p.product_name&&p.image_front_url);
+   if(!products.length){productStatus.textContent="Aucun produit avec photo trouvé. Essaie un autre terme.";return;}
+   productStatus.textContent=products.length+" produits trouvés. Prix et stock à confirmer auprès du magasin.";
+   productGrid.innerHTML=products.map(p=>{
+    const name=escapeText(p.product_name),brand=escapeText(p.brands||""),qty=escapeText(p.quantity||""),code=escapeText(p.code||"");
+    const img=escapeText(p.image_front_url);
+    const store="Commerce à confirmer";
+    const href="./request.html?item="+encodeURIComponent(p.product_name)+(p.brands?"&details="+encodeURIComponent(p.brands):"");
+    return '<article class="product-card"><img loading="lazy" src="'+img+'" alt="'+name+'" onerror="this.style.display=\'none\'"><div class="product-card-body"><span class="product-brand">'+(brand||"Produit référencé")+'</span><h3>'+name+'</h3><p>'+qty+'</p><div class="product-price">Prix magasin à confirmer</div><small class="product-store">'+store+(code?" · EAN "+code:"")+'</small><a class="product-ask" href="'+href+'">Demander ce produit ↗</a></div></article>';
+   }).join("");
+  }catch(error){productStatus.textContent="Le catalogue public ne répond pas pour le moment. Tu peux toujours faire une demande d’achat.";productGrid.innerHTML='<a class="catalog-fallback" href="./request.html">Faire une demande d’achat ↗</a>';}
+ }
+ productForm.addEventListener("submit",e=>{e.preventDefault();filters.forEach(b=>b.classList.remove("active"));searchProducts(productSearch.value);});
+ filters.forEach(button=>button.addEventListener("click",()=>{filters.forEach(b=>b.classList.toggle("active",b===button));productSearch.value=button.dataset.term;searchProducts(button.dataset.term);}));
+ searchProducts("pâtes");
+}
