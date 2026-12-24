@@ -26,3 +26,8 @@ async function loadPartnerStores(){
  }catch(error){console.warn("Catalogue partenaires:",error);storeList.innerHTML='<div class="store-empty">Impossible de charger les commerces pour le moment. Réessaie plus tard.</div>';}
 }
 loadPartnerStores();
+
+document.querySelectorAll(".category").forEach(card=>card.addEventListener("click",()=>{const title=card.querySelector("b")?.textContent||"";search.value=title;filterCategories();document.getElementById("explorer").scrollIntoView({behavior:"smooth"});notify("Catégorie sélectionnée : "+title+". Les partenaires seront affichés dès leur activation.");}));
+document.querySelectorAll(".mobile-nav a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".mobile-nav a").forEach(item=>item.classList.remove("active"));link.classList.add("active");}));
+const sections=[...document.querySelectorAll("main section[id], main#accueil")];
+if("IntersectionObserver"in window){const navLinks=[...document.querySelectorAll(".mobile-nav a")];const observer=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;const id=visible.target.id||"accueil";navLinks.forEach(link=>link.classList.toggle("active",link.getAttribute("href")==="#"+id));},{rootMargin:"-25% 0px -60% 0px",threshold:[0,.2,.5]});sections.forEach(section=>observer.observe(section));}
