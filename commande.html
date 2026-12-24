@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09131f">
+<title>Suivi de commande · LIVZOO</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./styles.css">
+<style>
+body{min-height:100vh}.confirm-wrap{width:min(620px,calc(100% - 28px));margin:42px auto 80px}.confirm-card{background:#142238;border:1px solid #30445c;border-radius:22px;padding:24px}.confirm-mark{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#203b38;color:#9cf3c1;font-size:26px;font-weight:900}.confirm-card h1{font-size:clamp(28px,7vw,40px);margin:18px 0 8px}.confirm-card p{color:#b5c3d4;line-height:1.6}.confirm-status{margin:18px 0;padding:14px;border-radius:12px;background:#0b1726;color:#b8f36b}.confirm-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.confirm-actions a,.confirm-actions button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;text-decoration:none}.confirm-primary{background:#b8f36b;color:#142238}.confirm-secondary{background:#203248;color:#fff}.confirm-small{font-size:12px;color:#91a4ba!important}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./"><span class="mark">L</span><span>LIV<span class="lime">ZOO</span></span></a><a class="account" href="./">Accueil</a></header>
+<main class="confirm-wrap"><section class="confirm-card">
+<div class="confirm-mark" id="confirm-icon">…</div>
+<p class="eyebrow">SUIVI DE COMMANDE</p>
+<h1 id="confirm-title">Vérification en cours…</h1>
+<p id="confirm-copy">LIVZOO vérifie l'état de votre commande. Ne fermez pas cette page.</p>
+<div class="confirm-status" id="confirm-status" role="status" aria-live="polite">Connexion au suivi sécurisé…</div>
+<div class="confirm-actions"><button class="confirm-primary" id="refresh-status" type="button">Actualiser le statut</button><a class="confirm-secondary" href="./">Retour à l'accueil</a></div>
+<p class="confirm-small">Le statut affiché provient de la commande enregistrée sur LIVZOO. Un retour depuis Stripe ne suffit pas à lui seul à confirmer un paiement.</p>
+</section></main>
+<footer><div class="footer-main"><a class="brand" href="./"><span class="mark">L</span><span>LIV<span class="lime">ZOO</span></span></a><p>Le meilleur du coin. Chez vous.</p></div><div class="footer-bottom"><small>© LIVZOO · Delle et communes voisines</small></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://fgiblwnwmrhjvepbqedn.supabase.co","sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-");
+const q=new URLSearchParams(location.search),sessionId=q.get("session_id"),orderId=q.get("order_id"),cancelled=q.get("cancelled")==="1";
+const el=id=>document.getElementById(id);
+function show(icon,title,copy,status){el("confirm-icon").textContent=icon;el("confirm-title").textContent=title;el("confirm-copy").textContent=copy;el("confirm-status").textContent=status;}
+async function refresh(){
+ el("refresh-status").disabled=true;
+ try{
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError)throw authError;
+  if(!user){show("🔐","Connexion nécessaire","Connectez-vous avec le compte utilisé pour passer la commande, puis revenez sur cette page.","Votre session LIVZOO n'est pas active sur cet appareil.");return;}
+  if(!sessionId&&!orderId){show("?", "Commande introuvable","Aucun identifiant de commande n'a été transmis.","Ouvrez le suivi depuis le lien reçu après votre commande.");return;}
+  let query=db.from("orders").select("id,status,payment_status,total_cents,created_at");
+  query=sessionId?query.eq("stripe_checkout_session_id",sessionId):query.eq("id",orderId);
+  const {data:order,error}=await query.maybeSingle();
+  if(error)throw error;
+  if(!order){show("…","Commande en vérification","La commande n'est pas encore visible pour ce compte. Attendez quelques instants puis actualisez.","Aucune confirmation de paiement n'a été trouvée dans votre compte.");return;}
+  if(order.payment_status==="paid"){
+   show("✓","Paiement confirmé","Votre paiement a été confirmé par LIVZOO. Le commerçant pourra ensuite traiter votre commande.","Commande n° "+order.id+" · "+(order.total_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"}));
+  }else if(cancelled){
+   show("↩","Paiement interrompu","Aucun paiement confirmé. Votre commande reste enregistrée et n'est pas considérée comme payée.","Statut paiement : "+(order.payment_status||"en attente")+". Contactez LIVZOO si vous souhaitez reprendre le paiement.");
+  }else{
+   show("…","Paiement en attente","Stripe a renvoyé votre navigateur, mais LIVZOO attend encore la confirmation sécurisée du paiement. Actualisez dans quelques instants.","Commande n° "+order.id+" · Paiement : "+(order.payment_status||"en attente")+".");
+  }
+ }catch(e){show("!","Suivi indisponible","Impossible de vérifier le statut pour le moment. Aucun paiement ne doit être considéré comme confirmé sur cette seule page.",e.message||"Erreur temporaire.");}
+ finally{el("refresh-status").disabled=false;}
+}
+el("refresh-status").addEventListener("click",refresh);refresh();
+</script>
+</body></html>
