@@ -59,26 +59,45 @@ localDirectory.push(
  ["Imprimerie LBF","Imprimerie • personnalisation","10 Bis Faubourg de Belfort, 90100 Delle","+33 9 56 91 94 61"]
 );
 
+
 const directoryGrid=document.getElementById("directory-grid");
 if(directoryGrid){
  const directorySearch=document.getElementById("directory-search");
  const directoryCity=document.getElementById("directory-city");
  const directoryCount=document.getElementById("directory-count");
+ const storeAssortments=[
+  {match:"Intermarché SUPER Delle",icon:"🛒",cover:"Supermarché",items:["Épicerie & boissons","Fruits et légumes","Boucherie & poissonnerie","Boulangerie / pâtisserie","Hygiène & entretien"],source:"Drive et livraison proposés par le magasin"},
+  {match:"Lidl",icon:"🛍️",cover:"Courses & arrivages",items:["Fruits et légumes","Viandes & poissons","Épicerie","Surgelés","Maison & bricolage"],source:"Rayons et arrivages annoncés par l’enseigne"},
+  {match:"ALDI",icon:"🛒",cover:"Courses du quotidien",items:["Fruits et légumes","Épicerie","Surgelés","Poissonnerie","Hygiène & maison"],source:"Assortiment général annoncé par ALDI"},
+  {match:"U Express",icon:"🛒",cover:"Supermarché de proximité",items:["Épicerie","Frais & produits laitiers","Fruits et légumes","Boissons","Hygiène & entretien"],source:"Assortiment général U Express"},
+  {match:"Marie Blachère",icon:"🥖",cover:"Boulangerie & snacking",items:["Pains & baguettes","Viennoiseries","Tartes & pâtisseries","Sandwichs & snacking","Pizzas"],source:"Gamme annoncée par l’enseigne"},
+  {match:"Boulangerie",icon:"🥐",cover:"Boulangerie artisanale",items:["Pains & baguettes","Viennoiseries","Pâtisseries","Gâteaux sur commande"],source:"Familles de produits à confirmer auprès du commerçant"},
+  {match:"Pâtisserie",icon:"🍰",cover:"Pâtisserie",items:["Pâtisseries individuelles","Gâteaux","Viennoiseries","Commandes spéciales"],source:"Familles de produits à confirmer auprès du commerçant"},
+  {match:"Boucherie",icon:"🥩",cover:"Boucherie & charcuterie",items:["Viandes fraîches","Volaille","Charcuterie","Préparations bouchères"],source:"Familles de produits à confirmer auprès du commerçant"},
+  {match:"Fromagerie",icon:"🧀",cover:"Fromagerie & épicerie fine",items:["Fromages","Produits laitiers","Spécialités régionales","Épicerie fine"],source:"Familles de produits à confirmer auprès du commerçant"},
+  {match:"Primeur",icon:"🍎",cover:"Fruits & légumes",items:["Fruits de saison","Légumes frais","Paniers de saison","Produits locaux"],source:"Familles de produits à confirmer auprès du commerçant"},
+  {match:"Fleuriste",icon:"💐",cover:"Fleurs & cadeaux",items:["Bouquets","Plantes","Compositions florales","Cadeaux"],source:"Familles de produits à confirmer auprès du commerçant"},
+  {match:"Pizzeria",icon:"🍕",cover:"Pizzeria",items:["Pizzas","Boissons","Menus à emporter"],source:"Carte et disponibilité à confirmer"},
+  {match:"Restaurant",icon:"🍽️",cover:"Restaurant",items:["Plats du jour","Menus","Desserts","Boissons"],source:"Carte et disponibilité à confirmer"},
+  {match:"Épicerie",icon:"🧺",cover:"Épicerie de proximité",items:["Produits d’épicerie","Spécialités","Boissons","Produits régionaux"],source:"Gamme à confirmer auprès du commerçant"},
+  {match:"Bricolage",icon:"🧰",cover:"Bricolage & jardin",items:["Outillage","Quincaillerie","Jardin","Peinture & accessoires"],source:"Rayons à confirmer auprès du magasin"}
+ ];
+ function assortmentFor(item){return storeAssortments.find(x=>item[1].includes(x.match)||item[0].includes(x.match))||{icon:"🏬",cover:item[1].split("•")[0].trim(),items:["Produits et articles du commerce","Commandes spéciales","Renseignements auprès du commerçant"],source:"Catalogue détaillé à confirmer"};}
  const drawDirectory=()=>{
-  const q=(directorySearch.value||"").trim().toLocaleLowerCase("fr");
-  const city=directoryCity.value;
+  const q=(directorySearch.value||"").trim().toLocaleLowerCase("fr"),city=directoryCity.value;
   const filtered=localDirectory.filter(item=>(!city||item[2].includes(city))&&(!q||item.join(" ").toLocaleLowerCase("fr").includes(q)));
   directoryGrid.innerHTML=filtered.map(item=>{
    const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(item[0]+" "+item[2]);
-   return '<article class="directory-card"><div class="directory-card-top"><span class="directory-icon">⌖</span><span class="directory-status">FICHE LOCALE</span></div><h3>'+escapeText(item[0])+'</h3><p class="directory-type">'+escapeText(item[1])+'</p><p class="directory-address">'+escapeText(item[2])+'</p><div class="directory-actions">'+(item[3]?'<a href="tel:'+escapeText(item[3].replace(/\s/g,""))+'">Appeler</a>':'')+'<a href="'+maps+'" target="_blank" rel="noopener">Voir la carte ↗</a></div></article>';
+   const p=assortmentFor(item);
+   const request="./request.html?store="+encodeURIComponent(item[0])+"&store_address="+encodeURIComponent(item[2]);
+   return '<article class="directory-card"><div class="directory-cover"><span class="directory-cover-icon">'+p.icon+'</span><span class="directory-status">COMMERCE LOCAL</span><span class="directory-cover-label">'+escapeText(p.cover)+'</span></div><div class="directory-card-content"><h3>'+escapeText(item[0])+'</h3><p class="directory-type">'+escapeText(item[1])+'</p><p class="directory-address">⌖ '+escapeText(item[2])+'</p><div class="assortment-title">À retrouver dans ce commerce</div><div class="assortment-tags">'+p.items.map(x=>'<span>'+escapeText(x)+'</span>').join("")+'</div><p class="assortment-source">'+escapeText(p.source)+' · Prix et stock confirmés avant commande.</p><div class="directory-actions"><a class="directory-order" href="'+request+'">Demander un produit ↗</a>'+(item[3]?'<a href="tel:'+escapeText(item[3].replace(/\s/g,""))+'" aria-label="Appeler le commerce">☎</a>':'')+'<a href="'+maps+'" target="_blank" rel="noopener">Carte ↗</a></div></div></article>';
   }).join("");
-  directoryCount.textContent=filtered.length+" commerce(s) référencé(s) dans cet annuaire.";
+  directoryCount.textContent=filtered.length+" commerce(s) référencé(s) · sélectionne un commerce pour demander un produit.";
   if(!filtered.length)directoryGrid.innerHTML='<p class="store-empty">Aucun commerce ne correspond à cette recherche.</p>';
  };
- directorySearch.addEventListener("input",drawDirectory);
- directoryCity.addEventListener("change",drawDirectory);
- drawDirectory();
+ directorySearch.addEventListener("input",drawDirectory);directoryCity.addEventListener("change",drawDirectory);drawDirectory();
 }
+
 
 
 document.querySelectorAll(".category").forEach(card=>card.addEventListener("click",()=>{const title=card.querySelector("b")?.textContent||"";search.value=title;filterCategories();document.getElementById("explorer").scrollIntoView({behavior:"smooth"});notify("Catégorie sélectionnée : "+title+". Les partenaires seront affichés dès leur activation.");}));
