@@ -1,0 +1,40 @@
+const SUPABASE_URL="https://fgiblwnwmrhjvepbqedn.supabase.co";
+const SUPABASE_KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+function showLogin(message=""){ $("login-panel").hidden=false;$("dashboard").hidden=true;$("login-error").textContent=message;}
+function showDashboard(){ $("login-panel").hidden=true;$("dashboard").hidden=false;}
+async function verifySession(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){showLogin();return;}
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user||user.app_metadata?.role!=="admin"){await db.auth.signOut();showLogin("Ce compte n'a pas le rôle administrateur LIVZOO.");return;}
+ showDashboard();await loadDashboard();
+}
+async function loadDashboard(){
+ $("data-error").textContent="";
+ const [orders,stores,tickets]=await Promise.all([
+  db.from("orders").select("id,status,total_cents,created_at,store_id").order("created_at",{ascending:false}).limit(12),
+  db.from("stores").select("id,name,status,city,accepts_orders").order("created_at",{ascending:false}).limit(30),
+  db.from("support_tickets").select("id,status",{count:"exact",head:true}).in("status",["open","in_progress"])
+ ]);
+ if(orders.error||stores.error||tickets.error){$("data-error").textContent="Impossible de charger les données : "+(orders.error?.message||stores.error?.message||tickets.error?.message);return;}
+ const [{count:orderCount,error:oc},{count:storeCount,error:sc},{count:pendingCount,error:pc}] = await Promise.all([
+  db.from("orders").select("*",{count:"exact",head:true}),
+  db.from("stores").select("*",{count:"exact",head:true}),
+  db.from("orders").select("*",{count:"exact",head:true}).eq("status","pending")
+ ]);
+ if(oc||sc||pc){$("data-error").textContent="Les compteurs n'ont pas pu être chargés.";return;}
+ $("orders-count").textContent=orderCount??0;$("stores-count").textContent=storeCount??0;$("pending-count").textContent=pendingCount??0;$("tickets-count").textContent=tickets.count??0;
+ if(!orders.data.length){$("orders").innerHTML='<p class="muted">Aucune commande enregistrée pour le moment.</p>';}else{
+  $("orders").innerHTML='<table><thead><tr><th>Référence</th><th>Statut</th><th>Total</th><th>Date</th></tr></thead><tbody>'+orders.data.map(o=>'<tr><td>'+o.id.slice(0,8).toUpperCase()+'</td><td><span class="status">'+o.status+'</span></td><td>'+(o.total_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+'</td><td>'+new Date(o.created_at).toLocaleString("fr-FR")+'</td></tr>').join("")+'</tbody></table>';
+ }
+ if(!stores.data.length){$("stores").innerHTML='<p class="muted">Aucun commerçant enregistré. Les premiers partenaires pourront être ajoutés à l'ouverture du réseau.</p>';}else{
+  $("stores").innerHTML=stores.data.map(s=>'<div class="store"><div><b>'+escapeHtml(s.name)+'</b><small>'+escapeHtml(s.city||"Ville non renseignée")+'</small></div><span class="status">'+s.status+(s.accepts_orders?" · commandes actives":"")+'</span></div>').join("");
+ }
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("login-form").addEventListener("submit",async e=>{e.preventDefault();$("login-error").textContent="Connexion…";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){showLogin("Connexion impossible : "+error.message);return;}await verifySession();});
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin("Session fermée.");});
+$("refresh").addEventListener("click",loadDashboard);
+verifySession();
