@@ -50,3 +50,4 @@
 .compare-total-row span{font-size:10px}.compare-total-row small{display:block;color:#9aafbd;font-size:8px}.compare-total-row b{color:var(--lime);font-size:14px}
 .compare-note{color:#9db1be;font-size:8px;line-height:1.5}
 @media(max-width:600px){.basket-compare{padding:13px}.compare-product-list{grid-template-columns:1fr}.compare-product{padding:11px}}
+.compare-request{display:block;margin-top:8px;padding:8px;border-radius:8px;background:var(--lime);color:#142332;text-align:center;text-decoration:none;font-size:9px;font-weight:900}.offer-filters button{white-space:nowrap}
