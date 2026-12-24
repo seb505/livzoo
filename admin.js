@@ -30,7 +30,7 @@ async function loadDashboard(){
   $("orders").innerHTML='<table><thead><tr><th>Référence</th><th>Statut</th><th>Total</th><th>Date</th><th>Action</th></tr></thead><tbody>'+orders.data.map(o=>'<tr><td>'+o.id.slice(0,8).toUpperCase()+'</td><td><select class="status-select" data-order="'+o.id+'" aria-label="Statut commande">'+["pending","accepted","preparing","ready","assigned","picked_up","delivering","delivered","cancelled","refunded","disputed"].map(v=>'<option value="'+v+'" '+(o.status===v?'selected':'')+'>'+v+'</option>').join("")+'</select></td><td>'+(o.total_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+'</td><td>'+new Date(o.created_at).toLocaleString("fr-FR")+'</td><td><button class="save-status" data-order="'+o.id+'">Enregistrer</button></td></tr>').join("")+'</tbody></table>';
  }
  const {data:applications,error:appError}=await db.from("merchant_applications").select("id,business_name,contact_name,email,phone,city,postal_code,business_type,status,created_at").order("created_at",{ascending:false}).limit(30);
- if(appError){$("applications").innerHTML='<p class="muted">Candidatures indisponibles : '+escapeHtml(appError.message)+'</p>';}else if(!applications.length){$("applications").innerHTML='<p class="muted">Aucune candidature reçue pour le moment.</p>';}else{$("applications").innerHTML=applications.map(a=>'<div class="store"><div><b>'+escapeHtml(a.business_name)+'</b><small>'+escapeHtml(a.contact_name)+' · '+escapeHtml(a.city)+' '+escapeHtml(a.postal_code)+' · '+escapeHtml(a.phone)+'</small><small>'+escapeHtml(a.email)+' · '+escapeHtml(a.business_type)+'</small></div><span class="status">'+escapeHtml(a.status)+'</span></div>').join("");}
+ if(appError){$("applications").innerHTML='<p class="muted">Candidatures indisponibles : '+escapeHtml(appError.message)+'</p>';}else if(!applications.length){$("applications").innerHTML='<p class="muted">Aucune candidature reçue pour le moment.</p>';}else{$("applications").innerHTML=applications.map(a=>'<div class="store"><div><b>'+escapeHtml(a.business_name)+'</b><small>'+escapeHtml(a.contact_name)+' · '+escapeHtml(a.city)+' '+escapeHtml(a.postal_code)+' · '+escapeHtml(a.phone)+'</small><small>'+escapeHtml(a.email)+' · '+escapeHtml(a.business_type)+'</small></div><span class="status">'+escapeHtml(a.status)+'</span>'+(a.status==="pending"||a.status==="reviewing"?'<div class="application-actions"><button class="approve-application" data-application="'+a.id+'">Valider</button><button class="reject-application" data-application="'+a.id+'">Refuser</button></div>':"")+'</div>').join("");}
  if(!stores.data.length){$("stores").innerHTML='<p class="muted">Aucun commerçant enregistré. Les premiers partenaires pourront être ajoutés à l'ouverture du réseau.</p>';}else{
   $("stores").innerHTML=stores.data.map(s=>'<div class="store"><div><b>'+escapeHtml(s.name)+'</b><small>'+escapeHtml(s.city||"Ville non renseignée")+'</small></div><span class="status">'+s.status+(s.accepts_orders?" · commandes actives":"")+'</span></div>').join("");
  }
@@ -48,4 +48,14 @@ $("orders").addEventListener("click",async e=>{
  button.disabled=false;button.textContent="Enregistrer";
  if(error){$("data-error").textContent="Modification refusée : "+error.message;return;}
  $("data-error").textContent="Statut de commande mis à jour.";await loadDashboard();
+});
+$("applications").addEventListener("click",async e=>{
+ const button=e.target.closest(".approve-application,.reject-application");if(!button)return;
+ const decision=button.classList.contains("approve-application")?"approved":"rejected";
+ if(decision==="rejected"&&!confirm("Refuser cette candidature ?"))return;
+ button.disabled=true;button.textContent="…";
+ const {data,error}=await db.rpc("livzoo_review_merchant_application",{p_application_id:button.dataset.application,p_decision:decision});
+ if(error){button.disabled=false;button.textContent=decision==="approved"?"Valider":"Refuser";$("data-error").textContent="Action impossible : "+error.message;return;}
+ $("data-error").textContent=decision==="approved"?"Commerce validé. Boutique créée en attente d'activation.":"Candidature refusée.";
+ await loadDashboard();
 });
