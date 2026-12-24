@@ -9,9 +9,30 @@ async function verifySession(){
  if(!session){showLogin();return;}
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user||user.app_metadata?.role!=="admin"){await db.auth.signOut();showLogin("Ce compte n'a pas le rôle administrateur LIVZOO.");return;}
- showDashboard();await loadDashboard();await loadDispatch();startOrderNotifications();
+ showDashboard();await loadDashboard();await loadDispatch();await loadPurchaseRequests();startOrderNotifications();
 }
-async function loadDashboard(){
+
+async function loadPurchaseRequests(){
+ const host=$("purchase-requests");if(!host)return;
+ host.innerHTML='<p class="muted">Chargement des demandes…</p>';
+ const {data,error}=await db.from("purchase_requests").select("id,customer_id,requested_store_name,requested_store_address,item_name,item_details,quantity,customer_budget_cents,status,quoted_product_price_cents,platform_commission_cents,service_fee_cents,delivery_fee_cents,total_cents,payment_status,delivery_address_snapshot,created_at").order("created_at",{ascending:false}).limit(50);
+ if(error){host.textContent="Demandes indisponibles : "+error.message;return}
+ if(!data?.length){host.innerHTML='<p class="muted">Aucune demande reçue.</p>';return}
+ host.innerHTML=data.map(r=>'<article class="store purchase-request"><div><b>'+escapeHtml(r.item_name)+' × '+r.quantity+'</b><small>'+escapeHtml(r.requested_store_name)+' · '+escapeHtml(r.requested_store_address||"Adresse non précisée")+'</small><small>'+escapeHtml(r.item_details||"Sans précision")+' · Budget max : '+(r.customer_budget_cents==null?"non précisé":(r.customer_budget_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"}))+'</small><small>Livrer à : '+escapeHtml([r.delivery_address_snapshot?.recipient_name,r.delivery_address_snapshot?.street,r.delivery_address_snapshot?.postal_code,r.delivery_address_snapshot?.city,r.delivery_address_snapshot?.phone].filter(Boolean).join(", "))+'</small><small>Reçue le '+new Date(r.created_at).toLocaleString("fr-FR")+' · '+escapeHtml(r.status)+'</small></div>'+(r.status==="submitted"||r.status==="checking"?'<div class="purchase-actions"><label>Prix réel du produit (€)<input type="number" min="0.01" step="0.01" data-quote="'+r.id+'" placeholder="Ex. 18,50"></label><button class="send-purchase-quote" data-id="'+r.id+'">Envoyer le devis</button><button class="mark-unavailable" data-id="'+r.id+'">Indisponible</button></div>':(r.quoted_product_price_cents!=null?'<small class="purchase-total">Devis : '+(r.total_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+' (commission 10 % incluse)</small>':""))+'</article>').join("");
+}
+$("purchase-refresh")?.addEventListener("click",loadPurchaseRequests);
+$("purchase-requests")?.addEventListener("click",async e=>{
+ const quote=e.target.closest(".send-purchase-quote"),unavailable=e.target.closest(".mark-unavailable");if(!quote&&!unavailable)return;
+ const id=(quote||unavailable).dataset.id;(quote||unavailable).disabled=true;
+ let patch;
+ if(unavailable){if(!confirm("Confirmer que le produit est indisponible ?")){unavailable.disabled=false;return}patch={status:"unavailable"};}
+ else{const input=$("purchase-requests").querySelector('[data-quote="'+id+'"]'),amount=Number(input?.value);if(!Number.isFinite(amount)||amount<=0||amount>10000){quote.disabled=false;$("data-error").textContent="Saisis un prix réel valide.";return}patch={quoted_product_price_cents:Math.round(amount*100),status:"quoted",quote_expires_at:new Date(Date.now()+24*60*60*1000).toISOString()};}
+ const {error}=await db.from("purchase_requests").update(patch).eq("id",id);
+ if(error){(quote||unavailable).disabled=false;$("data-error").textContent="Mise à jour impossible : "+error.message;return}
+ $("data-error").textContent=unavailable?"Demande marquée indisponible.":"Devis calculé automatiquement avec 10 % de commission LIVZOO, frais de service et livraison.";
+ await loadPurchaseRequests();
+});
+\nasync function loadDashboard(){
  $("data-error").textContent="";
  const [orders,stores,tickets]=await Promise.all([
   db.from("orders").select("id,status,total_cents,created_at,store_id").order("created_at",{ascending:false}).limit(12),
