@@ -1,7 +1,30 @@
 const SUPABASE_URL="https://fgiblwnwmrhjvepbqedn.supabase.co",SUPABASE_KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-";const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const $=id=>document.getElementById(id);let user=null,store=null;
 const money=n=>(n/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function boot(){const {data:{user:u}}=await db.auth.getUser();user=u;if(!user){$("auth-panel").hidden=false;$("merchant-dashboard").hidden=true;return;}const {data,error}=await db.from("stores").select("id,name,status,accepts_orders,city").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();if(error){$("auth-message").textContent="Erreur de chargement : "+error.message;return;}if(!data){$("auth-panel").hidden=false;$("merchant-dashboard").hidden=true;$("auth-message").textContent="Aucune boutique n'est encore associée à ce compte. Envoyez d'abord votre candidature.";return;}store=data;$("auth-panel").hidden=true;$("merchant-dashboard").hidden=false;$("store-name").textContent=store.name;$("store-state").textContent=(store.city||"")+(store.accepts_orders?" · Commandes activées":" · Boutique non ouverte");$("store-warning").hidden=store.status==="active"&&store.accepts_orders;await loadCategories();await loadProducts();await loadOrders();}
+function renderStripeState(){
+ const ready=!!store?.stripe_charges_enabled&&!!store?.stripe_payouts_enabled;
+ $("stripe-state").textContent=ready?"Compte vérifié":"À configurer";
+ $("stripe-message").textContent=ready
+  ?"Votre compte Stripe est configuré. Les paiements LIVZOO restent en test jusqu'à validation de la plateforme."
+  :store?.stripe_account_id
+   ?"Votre dossier Stripe est créé. Terminez ou actualisez la vérification pour activer les versements."
+   :"Connectez votre compte Stripe pour préparer la réception des versements. Aucun paiement réel ne sera activé ici.";
+ $("stripe-onboard").textContent=store?.stripe_account_id?"Continuer la configuration Stripe":"Configurer mes versements";
+}
+$("stripe-onboard").addEventListener("click",async()=>{
+ const button=$("stripe-onboard");
+ button.disabled=true;button.textContent="Connexion à Stripe…";
+ try{
+  const {data,error}=await db.functions.invoke("merchant-stripe-onboarding",{body:{}});
+  if(error||data?.error)throw new Error(data?.error||error.message||"Erreur Stripe.");
+  if(!data?.url)throw new Error("Stripe n'a pas retourné de lien d'inscription.");
+  location.href=data.url;
+ }catch(error){
+  $("stripe-message").textContent=error.message||"Impossible d'ouvrir Stripe.";
+  button.disabled=false;renderStripeState();
+ }
+});
+async function boot(){const {data:{user:u}}=await db.auth.getUser();user=u;if(!user){$("auth-panel").hidden=false;$("merchant-dashboard").hidden=true;return;}const {data,error}=await db.from("stores").select("id,name,status,accepts_orders,city,stripe_account_id,stripe_onboarding_status,stripe_charges_enabled,stripe_payouts_enabled,stripe_details_submitted").eq("owner_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();if(error){$("auth-message").textContent="Erreur de chargement : "+error.message;return;}if(!data){$("auth-panel").hidden=false;$("merchant-dashboard").hidden=true;$("auth-message").textContent="Aucune boutique n'est encore associée à ce compte. Envoyez d'abord votre candidature.";return;}store=data;renderStripeState();$("auth-panel").hidden=true;$("merchant-dashboard").hidden=false;$("store-name").textContent=store.name;$("store-state").textContent=(store.city||"")+(store.accepts_orders?" · Commandes activées":" · Boutique non ouverte");$("store-warning").hidden=store.status==="active"&&store.accepts_orders;await loadCategories();await loadProducts();await loadOrders();}
 const orderLabels={pending:"Nouvelle",accepted:"Acceptée",preparing:"En préparation",ready:"Prête",assigned:"Livreur assigné",picked_up:"Récupérée",delivering:"En livraison",delivered:"Livrée",cancelled:"Refusée",refunded:"Remboursée",disputed:"Litige"};
 async function loadOrders(){
  const host=$("order-list");host.innerHTML='<p class="muted">Chargement…</p>';
