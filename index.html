@@ -7,10 +7,10 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon.svg"><link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#" aria-label="LIVZOO accueil"><span class="mark">L</span><span>LIV<span class="lime">ZOO</span></span></a><a class="account" href="#comment-ca-marche">Comment ça marche</a></header>
+<header class="topbar"><a class="brand" href="#" aria-label="LIVZOO accueil"><span class="mark">L</span><span>LIV<span class="lime">ZOO</span></span></a><div class="top-actions"><button class="install-btn" id="install-app" type="button" hidden>＋ Installer</button><a class="account" href="#comment-ca-marche">Comment ça marche</a></div></header>
 <main>
 <section class="hero">
-<div class="hero-copy"><p class="eyebrow">LA LIVRAISON LOCALE, EN PLUS SIMPLE</p><h1>Vos envies.<br><em>Livrées avec LIVZOO.</em></h1><p class="intro">Les commerces de proximité, réunis au même endroit. Faites vos achats localement, on s'occupe de la livraison à Delle et dans les communes voisines.</p><a class="cta" href="#explorer">Explorer les catégories <span>↓</span></a><p class="micro">Lancement en préparation à Delle et alentours.</p></div>
+<div class="hero-copy"><p class="eyebrow">LA LIVRAISON LOCALE, EN PLUS SIMPLE</p><h1>Vos envies.<br><em>Livrées avec LIVZOO.</em></h1><p class="intro">Les commerces de proximité, réunis au même endroit. Faites vos achats localement, on s'occupe de la livraison à Delle et dans les communes voisines.</p><a class="cta" href="#explorer">Explorer les catégories <span>↓</span></a><p class="micro">Lancement en préparation à Delle et alentours.</p><div class="zone-box"><span>📍</span><div><b>Votre zone de livraison</b><small id="zone-status">Delle (90100) et villages proches</small></div><button type="button" id="locate-me">Me localiser</button></div></div>
 <div class="delivery-card"><div class="card-kicker">DU COMMERCE À VOTRE PORTE</div><div class="journey"><div><span>🏪</span><b>Commerce</b></div><i></i><div><span>🛵</span><b>LIVZOO</b></div><i></i><div><span>🏡</span><b>Chez vous</b></div></div><strong>Le local avance.</strong><p>Et vos commandes aussi.</p><div class="route-pill"><span class="pulse"></span> Démarrage local · Delle (90100)</div></div>
 </section>
 <section class="explore" id="explorer"><div class="section-head"><div><p class="eyebrow">FAITES VOTRE CHOIX</p><h2>Qu'est-ce qu'on vous livre ?</h2><p class="muted">Les catégories prévues au lancement de LIVZOO.</p></div></div>
@@ -29,5 +29,5 @@
 <section class="local-banner"><p class="eyebrow">UN PROJET QUI COMMENCE ICI</p><h2>Le commerce local mérite un service qui lui ressemble.</h2><p>LIVZOO démarre à Delle et dans les communes proches. Notre priorité : réunir les commerçants, les habitants et les livreurs dans un service simple et fiable.</p><div class="banner-tags"><span>📍 Delle 90100</span><span>🤝 Commerces de proximité</span><span>🛵 Livraison locale</span></div></section>
 </main>
 <footer><a href="./admin.html" class="admin-link">Espace gestion</a><a class="brand" href="#"><span class="mark">L</span><span>LIV<span class="lime">ZOO</span></span></a><p>Vos commerces. Vos envies. Livrés près de chez vous.</p><small>© <span id="year"></span> LIVZOO · Projet indépendant</small></footer>
-<script src="./app.js"></script>
+<nav class="mobile-nav" aria-label="Navigation principale"><a href="#" class="active"><span>⌂</span>Accueil</a><a href="#explorer"><span>⌕</span>Explorer</a><a href="#comment-ca-marche"><span>♡</span>Comment ça marche</a></nav><div id="toast" class="toast" role="status" aria-live="polite"></div><script src="./app.js"></script>
 </body></html>
