@@ -228,3 +228,29 @@ function startOrderNotifications(){
  checkNewOrders(true);
  notificationTimer=setInterval(()=>checkNewOrders(false),20000);
 }
+
+const COMPANY_OWNER_ID="d8abb451-8fa4-459a-88fc-9393d9e5de6d";
+const euro=c=>(Number(c||0)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+async function loadCompanyLedger(){
+ const host=$("company-ledger-list");if(!host)return;
+ host.innerHTML='<p class="muted">Chargement du journal…</p>';
+ const {data:{user}}=await db.auth.getUser();
+ if(!user||user.id!==COMPANY_OWNER_ID){host.textContent="Accès réservé au propriétaire du compte entreprise.";return;}
+ const {data,error}=await db.from("company_ledger_entries").select("id,entry_type,category,description,amount_cents,source_type,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error){host.textContent="Journal indisponible : "+error.message;return;}
+ const income=(data||[]).filter(x=>x.entry_type==="income").reduce((s,x)=>s+Number(x.amount_cents),0);
+ const expenses=(data||[]).filter(x=>x.entry_type==="expense").reduce((s,x)=>s+Number(x.amount_cents),0);
+ $("company-income").textContent=euro(income);$("company-expenses").textContent=euro(expenses);$("company-balance").textContent=euro(income-expenses);
+ if(!data?.length){host.innerHTML='<p class="muted">Aucun mouvement enregistré. Les paiements confirmés apparaîtront ici.</p>';return;}
+ host.innerHTML=data.map(x=>'<article class="company-ledger-row"><div><b>'+escapeHtml(x.description)+'</b><small>'+escapeHtml(x.category)+' · '+new Date(x.created_at).toLocaleString("fr-FR")+(x.source_type==="manual"?" · Saisie manuelle":" · Automatique")+'</small></div><strong class="'+(x.entry_type==="income"?"ledger-income":"ledger-expense")+'">'+(x.entry_type==="income"?"+":"−")+euro(x.amount_cents)+'</strong></article>').join("");
+}
+$("company-entry-form")?.addEventListener("submit",async e=>{
+ e.preventDefault();const msg=$("company-entry-message"),amount=Math.round(Number($("company-entry-amount").value)*100),description=$("company-entry-description").value.trim();
+ const {data:{user}}=await db.auth.getUser();
+ if(!user||user.id!==COMPANY_OWNER_ID){msg.textContent="Accès refusé.";return;}
+ if(!Number.isSafeInteger(amount)||amount<=0||!description){msg.textContent="Vérifie le montant et le libellé.";return;}
+ const {error}=await db.from("company_ledger_entries").insert({entry_type:$("company-entry-type").value,category:$("company-entry-category").value,description,amount_cents:amount,source_type:"manual",created_by:user.id});
+ if(error){msg.textContent="Enregistrement impossible : "+error.message;return;}
+ $("company-entry-form").reset();msg.textContent="Mouvement ajouté au journal.";await loadCompanyLedger();
+});
+$("company-ledger-refresh")?.addEventListener("click",loadCompanyLedger);
