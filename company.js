@@ -1,0 +1,47 @@
+const URL="https://fgiblwnwmrhjvepbqedn.supabase.co",KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-",OWNER="d8abb451-8fa4-459a-88fc-9393d9e5de6d";
+const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id),fmt=c=>(Number(c||0)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+let rows=[];
+function loginError(t){$("login-error").textContent=t;}
+function showApp(){ $("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;}
+async function guard(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){$("login").hidden=false;$("app").hidden=true;return;}
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user||user.id!==OWNER||user.app_metadata?.role!=="admin"){await db.auth.signOut();loginError("Accès refusé. Cet espace est réservé au propriétaire LIVZOO.");return;}
+ showApp();await loadLedger();
+}
+$("login-form").addEventListener("submit",async e=>{e.preventDefault();loginError("Connexion…");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){loginError("Connexion impossible : "+error.message);return;}await guard();});
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
+async function loadLedger(){
+ $("ledger").innerHTML='<div class="loading">Actualisation des mouvements…</div>';
+ const {data,error}=await db.from("company_ledger_entries").select("id,entry_type,category,description,amount_cents,source_type,created_at").order("created_at",{ascending:false}).limit(500);
+ if(error){$("ledger").textContent="Journal indisponible : "+error.message;return;}
+ rows=data||[];
+ const ins=rows.filter(x=>x.entry_type==="income"),outs=rows.filter(x=>x.entry_type==="expense"),sum=a=>a.reduce((n,x)=>n+Number(x.amount_cents||0),0);
+ $("balance").textContent=fmt(sum(ins)-sum(outs));$("income").textContent=fmt(sum(ins));$("expenses").textContent=fmt(sum(outs));$("entries").textContent=String(rows.length);
+ $("income-count").textContent=ins.length+" mouvement(s)";$("expense-count").textContent=outs.length+" mouvement(s)";
+ $("updated").textContent=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+ $("today").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ renderRows();
+}
+function renderRows(){
+ const q=$("filter").value.trim().toLocaleLowerCase("fr"),kind=$("kind").value;
+ const list=rows.filter(x=>(kind==="all"||x.entry_type===kind)&&[x.description,x.category,x.source_type].join(" ").toLocaleLowerCase("fr").includes(q));
+ if(!list.length){$("ledger").innerHTML='<div class="empty">Aucun mouvement ne correspond à cette recherche.</div>';return;}
+ const names={client_payment:"Encaissement client",merchant_purchase:"Achat produit",merchant_payment:"Paiement commerçant",delivery_cost:"Frais de livraison",operating_cost:"Frais de fonctionnement",other:"Autre mouvement"};
+ $("ledger").innerHTML=list.map(x=>'<article class="ledger-row"><div class="ledger-info"><b>'+esc(x.description)+'</b><small>'+esc(names[x.category]||x.category)+' · '+new Date(x.created_at).toLocaleString("fr-FR")+' · '+(x.source_type==="manual"?"Saisie manuelle":"Automatique")+'</small></div><strong class="ledger-amount '+(x.entry_type==="income"?"in":"out")+'">'+(x.entry_type==="income"?"+":"−")+fmt(x.amount_cents)+'</strong></article>').join("");
+}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("filter").addEventListener("input",renderRows);$("kind").addEventListener("change",renderRows);
+$("refresh").addEventListener("click",loadLedger);$("journal-refresh").addEventListener("click",loadLedger);
+$("entry-form").addEventListener("submit",async e=>{
+ e.preventDefault();const {data:{user}}=await db.auth.getUser();if(!user||user.id!==OWNER){$("entry-message").textContent="Accès refusé.";return;}
+ const cents=Math.round(Number($("amount").value)*100),description=$("description").value.trim();
+ if(!Number.isSafeInteger(cents)||cents<=0||!description){$("entry-message").textContent="Vérifie le montant et le libellé.";return;}
+ const button=e.submitter;button.disabled=true;button.textContent="Enregistrement…";
+ const {error}=await db.from("company_ledger_entries").insert({entry_type:$("type").value,category:$("category").value,description,amount_cents:cents,source_type:"manual",created_by:user.id});
+ button.disabled=false;button.innerHTML='Enregistrer dans le journal <span>↗</span>';
+ if(error){$("entry-message").textContent="Enregistrement impossible : "+error.message;return;}
+ $("entry-form").reset();$("entry-message").textContent="Mouvement ajouté au journal.";await loadLedger();
+});
+guard();
