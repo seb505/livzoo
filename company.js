@@ -78,3 +78,4 @@ $("entry-form").addEventListener("submit",async e=>{
  $("entry-form").reset();$("entry-message").textContent="Mouvement ajouté au journal.";await loadLedger();
 });
 guard();
+setInterval(()=>{if(!$("app").hidden)loadAnalytics();},60000);
