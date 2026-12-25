@@ -9,7 +9,7 @@ async function verifySession(){
  if(!session){showLogin();return;}
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user||user.app_metadata?.role!=="admin"){await db.auth.signOut();showLogin("Ce compte n'a pas le rôle administrateur LIVZOO.");return;}
- showDashboard();await loadDashboard();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();startOrderNotifications();
+ showDashboard();await loadDashboard();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();await loadFeatureSuggestions();startOrderNotifications();
 }
 
 async function loadPurchaseRequests(){
@@ -119,6 +119,28 @@ $("stores").addEventListener("click",async e=>{
  await loadDashboard();
 });
 
+
+
+async function loadFeatureSuggestions(){
+ const host=$("feature-suggestions");if(!host)return;
+ host.innerHTML='<p class="muted">Chargement des idées…</p>';
+ const {data,error}=await db.from("feature_suggestions").select("id,category,title,description,status,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error){host.textContent="Impossible de charger les idées : "+error.message;return;}
+ if(!data?.length){host.innerHTML='<p class="muted">Aucune idée reçue pour le moment.</p>';return;}
+ const labels={idea:"Nouvelle idée",improvement:"Amélioration",bug:"Bug",other:"Autre"};
+ const statuses={new:"Nouvelle",under_review:"À étudier",planned:"Planifiée",in_progress:"En cours",done:"Terminée",declined:"Non retenue"};
+ host.innerHTML=data.map(s=>'<article class="store"><div><b>'+escapeHtml(s.title)+'</b><small>'+escapeHtml(labels[s.category]||s.category)+' · '+new Date(s.created_at).toLocaleString("fr-FR")+'</small><p>'+escapeHtml(s.description)+'</p></div><div><select class="status-select idea-status" data-id="'+s.id+'">'+Object.entries(statuses).map(([v,l])=>'<option value="'+v+'" '+(s.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select><button class="save-status save-idea-status" data-id="'+s.id+'" type="button">Enregistrer</button></div></article>').join("");
+}
+$("ideas-refresh")?.addEventListener("click",loadFeatureSuggestions);
+$("feature-suggestions")?.addEventListener("click",async e=>{
+ const button=e.target.closest(".save-idea-status");if(!button)return;
+ const select=$("feature-suggestions").querySelector('.idea-status[data-id="'+button.dataset.id+'"]');if(!select)return;
+ button.disabled=true;
+ const {error}=await db.from("feature_suggestions").update({status:select.value,updated_at:new Date().toISOString()}).eq("id",button.dataset.id);
+ button.disabled=false;
+ $("data-error").textContent=error?"Mise à jour impossible : "+error.message:"Statut de la suggestion mis à jour.";
+ if(!error)await loadFeatureSuggestions();
+});
 
 let knownOrderIds = null;
 let notificationTimer = null;
