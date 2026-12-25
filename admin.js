@@ -174,10 +174,22 @@ $("dispatch-list")?.addEventListener("click",e=>{
  if(assign){const input=$("dispatch-list").querySelector('[data-courier-email="'+assign.dataset.order+'"]');const email=(input?.value||"").trim();if(!email){$("dispatch-message").textContent="Saisis l'e-mail du compte livreur.";return;}assignDelivery(assign.dataset.order,email,assign);}
 });
 $("dispatch-refresh")?.addEventListener("click",loadDispatch);
+const LIVZOO_VAPID_PUBLIC_KEY="BIG3saVIUCm_mxmta7mG7Tpw-36UysnEOxisLAEGN34OL2GksKxAdFKoorzIk6GonV2owS9fKVfGL2ORIyQiIKg";
+function base64UrlToUint8Array(value){const padding="=".repeat((4-value.length%4)%4);const base=(value+padding).replace(/-/g,"+").replace(/_/g,"/");const raw=atob(base);return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 $("notifications-enable")?.addEventListener("click",async()=>{
- if(!("Notification" in window)){$("dispatch-message").textContent="Les notifications ne sont pas prises en charge par ce navigateur.";return;}
- const permission=await Notification.requestPermission();
- $("dispatch-message").textContent=permission==="granted"?"Alertes activées sur cet appareil.":"Autorisation de notification non accordée.";
+ const button=$("notifications-enable");button.disabled=true;button.textContent="Activation…";
+ try{
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("Les notifications push ne sont pas prises en charge par ce navigateur.");
+  const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Autorise les notifications LIVZOO dans les paramètres de ton téléphone.");
+  const registration=await navigator.serviceWorker.register("./sw.js");await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToUint8Array(LIVZOO_VAPID_PUBLIC_KEY)});
+  const {data,error}=await db.functions.invoke("register-push-subscription",{body:subscription.toJSON()});
+  if(error||data?.error)throw new Error(data?.error||error?.message||"Impossible d’enregistrer ce téléphone.");
+  $("dispatch-message").textContent="Notifications push activées sur ce téléphone. Tu recevras une alerte à chaque nouvelle demande d’achat.";
+  button.textContent="Alertes activées ✓";
+ }catch(error){$("dispatch-message").textContent=error.message||"Activation des alertes impossible.";button.textContent="Réessayer l’activation";}
+ finally{button.disabled=false;}
 });
 async function checkNewOrders(initial=false){
  const {data,error}=await db.from("orders").select("id,status,created_at").order("created_at",{ascending:false}).limit(30);
