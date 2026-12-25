@@ -79,3 +79,42 @@ footer{border-top:1px solid #ffffff17;padding:25px 0 30px}.footer-main,.footer-b
 /* Accès profil visible directement dans le premier écran mobile */
 .profile-cta{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border:1px solid #b8f36b70;border-radius:12px;background:#b8f36b12;color:var(--lime);font-size:12px;font-weight:900;text-decoration:none;white-space:nowrap}.profile-cta span{font-size:17px}
 @media(max-width:650px){.hero-actions{flex-wrap:wrap;gap:10px}.profile-cta{padding:11px 13px;font-size:11px}.hero{padding-top:38px}}
+
+/* LIVZOO home: marketplace-inspired visual experience */
+.livzoo-home-hero{display:block;min-height:0;padding:20px 0 16px}
+.livzoo-location-row{display:flex;align-items:center;gap:11px;margin:0 0 18px;padding:12px 14px;border:1px solid #ffffff16;border-radius:15px;background:#132438}
+.livzoo-location-row>span{font-size:22px;color:var(--lime)}.livzoo-location-row div{display:grid;flex:1;gap:2px}.livzoo-location-row small{font-size:8px;letter-spacing:1.2px;color:#91a5b5;font-weight:900}.livzoo-location-row b{font-size:12px}
+.livzoo-location-row button,.home-bell{display:grid;place-items:center;width:38px;height:38px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff08;color:#fff;text-decoration:none}
+.livzoo-promo{position:relative;display:grid;grid-template-columns:1fr .9fr;min-height:310px;overflow:hidden;border:1px solid #ffffff20;border-radius:23px;background:linear-gradient(110deg,#142c3d,#163e42 70%,#254b45);isolation:isolate}
+.promo-copy{position:relative;z-index:2;align-self:center;padding:35px 30px}.promo-kicker{color:var(--lime);font-size:9px;font-weight:900;letter-spacing:1.7px}
+.promo-copy h1{margin:13px 0;font-size:clamp(34px,4.7vw,57px);line-height:1.03;letter-spacing:-2.7px}.promo-copy h1 em{color:var(--lime);font-style:normal}
+.promo-copy p{max-width:400px;color:#d0dce1;font-size:13px;line-height:1.7}.promo-copy .cta{margin-top:12px;padding:13px 16px;font-size:11px}
+.promo-photo{position:relative;min-height:310px}.promo-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#16313d 0%,#16313d30 35%,transparent 100%),linear-gradient(0deg,#0c192344,transparent 55%)}
+.promo-photo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.promo-floating{position:absolute;z-index:3;right:18px;top:17px;padding:8px 11px;border:1px solid #ffffff45;border-radius:99px;background:#091b23a8;color:white;font-size:9px;font-weight:900;letter-spacing:1.4px;backdrop-filter:blur(10px)}
+.promo-floating b{color:var(--lime)}
+.livzoo-service-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0 14px}
+.livzoo-service-tabs a{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 8px;border:1px solid #ffffff17;border-radius:14px;background:#132438;color:#b8c7d2;text-decoration:none;font-size:11px;font-weight:800}
+.livzoo-service-tabs a span{font-size:18px}.livzoo-service-tabs a.selected{border-color:#b8f36b70;background:#b8f36b12;color:var(--lime)}
+.livzoo-home-hero .zone-box{margin-top:12px}
+.livzoo-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:22px}
+.livzoo-category-grid .category{position:relative;display:flex;justify-content:flex-end;align-items:flex-start;min-height:180px;padding:15px;overflow:hidden;border-radius:17px;border:1px solid #ffffff20;background:#15273a;text-align:left;isolation:isolate}
+.livzoo-category-grid .category img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s}
+.livzoo-category-grid .category .category-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#07111df2 0%,#07111d15 75%)}
+.livzoo-category-grid .category b{margin-top:auto;font:800 15px Manrope;color:white}.livzoo-category-grid .category small{margin-top:4px;color:#d5e0e5;font-size:10px}
+.livzoo-category-grid .category:hover img{transform:scale(1.06)}
+.livzoo-category-grid .category .cat-meta,.livzoo-category-grid .category .cat-arrow,.livzoo-category-grid .category .category-art{display:none}
+@media(max-width:650px){
+ .topbar{height:62px}.top-actions{display:none}
+ .livzoo-home-hero{padding:12px 0 10px}.livzoo-location-row{margin-bottom:12px;padding:9px 11px}
+ .livzoo-promo{grid-template-columns:1fr;min-height:0;border-radius:18px}
+ .promo-copy{padding:22px 18px 20px}.promo-copy h1{font-size:36px;letter-spacing:-1.8px;margin:9px 0}.promo-copy p{font-size:11px;max-width:280px;margin:8px 0}.promo-copy .cta{margin-top:8px;padding:11px 13px}
+ .promo-photo{min-height:135px;grid-row:2}.promo-photo:after{background:linear-gradient(0deg,#102b35aa,transparent)}
+ .promo-floating{top:auto;bottom:12px;right:12px}
+ .livzoo-service-tabs{gap:7px;margin:12px 0}.livzoo-service-tabs a{padding:11px 4px;gap:5px;font-size:10px;border-radius:12px}.livzoo-service-tabs a span{font-size:16px}
+ .livzoo-home-hero .zone-box{margin-top:8px}
+ .livzoo-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+ .livzoo-category-grid .category{min-height:148px;padding:12px;border-radius:14px}
+ .livzoo-category-grid .category b{font-size:13px}.livzoo-category-grid .category small{font-size:9px}
+ .quick-strip{margin-top:8px}
+}
