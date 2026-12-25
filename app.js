@@ -60,6 +60,30 @@ localDirectory.push(
 );
 
 
+// Commerces complémentaires de Delle : référencement informatif, sans prétendre à un partenariat.
+localDirectory.push(
+ ["Lidl Delle","Supermarché • alimentation","40 Faubourg de Belfort, 90100 Delle","+33 1 88 24 70 70"],
+ ["ALDI Delle","Supermarché • alimentation","60 bis Faubourg de Belfort, 90100 Delle","+33 9 77 40 40 44"],
+ ["Netto Delle","Supermarché • alimentation","7 Avenue du Général de Gaulle, 90100 Delle","+33 3 84 23 67 15"],
+ ["Colruyt Delle","Supermarché • alimentation","7 Avenue du Général de Gaulle, 90100 Delle",""],
+ ["Pharmacie des Cariatides","Pharmacie • parapharmacie","20 Faubourg d’Alsace, 90100 Delle","+33 3 84 36 06 68"],
+ ["Pharmacie Michel-Petit","Pharmacie • parapharmacie","2 Boulevard de la Liberté, 90100 Delle","+33 3 84 36 09 61"],
+ ["Maxi Zoo Delle","Animalerie • alimentation animale","Rue Hubert Curien, 90100 Delle","+33 3 67 35 33 80"],
+ ["Action Delle","Maison • décoration • bazar","Rue Pierre Dreyfus, 90100 Delle",""],
+ ["Poulaillon Delle","Boulangerie • restauration rapide","68 Faubourg de Belfort, 90100 Delle",""],
+ ["McDonald’s Delle","Restauration rapide","1 Rue du Cimetière, 90100 Delle","+33 3 84 58 23 75"],
+ ["Bersier Nounette","Chaussures • accessoires","Promenade Aurélie Lopez, 90100 Delle",""],
+ ["Bonneterie Bas Chemiserie","Vêtements • habillement","12 Grande Rue, 90100 Delle",""],
+ ["Zakphone","Téléphonie • réparation • accessoires","1 Rue de l’Église, 90100 Delle","+33 7 61 19 25 04"],
+ ["Cap Vital Santé","Matériel médical • santé","38A Faubourg de Belfort, 90100 Delle",""],
+ ["Saint-Honoré","Bijoux • accessoires","2 Avenue du Général de Gaulle, 90100 Delle",""],
+ ["La Civette","Tabac • presse","8 Faubourg de Belfort, 90100 Delle",""]
+);
+// Évite les doublons lorsque plusieurs annuaires citent le même commerce.
+const seenLocalNames=new Set();
+for(let i=localDirectory.length-1;i>=0;i--){const key=localDirectory[i][0].toLocaleLowerCase("fr");if(seenLocalNames.has(key))localDirectory.splice(i,1);else seenLocalNames.add(key);}
+
+
 const directoryGrid=document.getElementById("directory-grid");
 if(directoryGrid){
  const directorySearch=document.getElementById("directory-search");
@@ -100,7 +124,23 @@ if(directoryGrid){
 
 
 
-document.querySelectorAll(".category").forEach(card=>card.addEventListener("click",()=>{const title=card.querySelector("b")?.textContent||"";search.value=title;filterCategories();document.getElementById("explorer").scrollIntoView({behavior:"smooth"});notify("Catégorie sélectionnée : "+title+". Les partenaires seront affichés dès leur activation.");}));
+document.querySelectorAll(".category").forEach(card=>card.addEventListener("click",()=>{
+ const title=card.querySelector("b")?.textContent||"";
+ search.value=title;filterCategories();
+ const directorySearch=document.getElementById("directory-search");
+ const directoryGrid=document.getElementById("directory-grid");
+ const directory=document.getElementById("annuaire-local");
+ const terms={
+  "Restaurants":"restaurant|pizzeria|kebab|brasserie|café|snacking",
+  "Boulangeries":"boulangerie|pâtisserie|pain",
+  "Épiceries":"supermarché|épicerie|alimentation|primeur|fromagerie|boucherie",
+  "Mode & vêtements":"vêtement|mode|chaussure|maroquinerie|retouche",
+  "Lunettes":"opticien|optique",
+  "Fleurs & cadeaux":"fleuriste|fleurs|cadeaux|bijoux"
+ };
+ if(directorySearch){directorySearch.value=terms[title]||title;directorySearch.dispatchEvent(new Event("input",{bubbles:true}));}
+ if(directory){directory.scrollIntoView({behavior:"smooth",block:"start"});notify("Commerces locaux : "+(directoryGrid?.children.length||0)+" résultat(s). Choisis un commerce puis envoie ta demande à LIVZOO.");}
+}));
 document.querySelectorAll(".mobile-nav a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".mobile-nav a").forEach(item=>item.classList.remove("active"));link.classList.add("active");}));
 const sections=[...document.querySelectorAll("main section[id], main#accueil")];
 if("IntersectionObserver"in window){const navLinks=[...document.querySelectorAll(".mobile-nav a")];const observer=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!visible)return;const id=visible.target.id||"accueil";navLinks.forEach(link=>link.classList.toggle("active",link.getAttribute("href")==="#"+id));},{rootMargin:"-25% 0px -60% 0px",threshold:[0,.2,.5]});sections.forEach(section=>observer.observe(section));}
