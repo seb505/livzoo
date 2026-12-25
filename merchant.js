@@ -38,9 +38,9 @@ async function boot(){const {data:{user:u}}=await db.auth.getUser();user=u;if(!u
 const orderLabels={pending:"Nouvelle",accepted:"Acceptée",preparing:"En préparation",ready:"Prête",assigned:"Livreur assigné",picked_up:"Récupérée",delivering:"En livraison",delivered:"Livrée",cancelled:"Refusée",refunded:"Remboursée",disputed:"Litige"};
 async function loadOrders(){
  const host=$("order-list");host.innerHTML='<p class="muted">Chargement…</p>';
- const {data,error}=await db.from("orders").select("id,status,subtotal_cents,delivery_fee_cents,service_fee_cents,total_cents,delivery_address_snapshot,customer_note,created_at,payment_method,payment_status,order_items(product_name_snapshot,quantity,unit_price_cents,line_total_cents)").eq("store_id",store.id).order("created_at",{ascending:false}).limit(50);
+ const {data,error}=await db.from("orders").select("id,status,subtotal_cents,platform_commission_cents,delivery_fee_cents,service_fee_cents,total_cents,delivery_address_snapshot,customer_note,created_at,payment_method,payment_status,order_items(product_name_snapshot,quantity,unit_price_cents,line_total_cents)").eq("store_id",store.id).order("created_at",{ascending:false}).limit(50);
  if(error){host.textContent="Impossible de charger les commandes : "+error.message;return;}
- if(!data.length){host.innerHTML='<div class="empty-orders"><strong>Aucune commande pour le moment.</strong><p>Les nouvelles commandes apparaîtront ici dès que le paiement et l’ouverture des commandes seront activés.</p></div>';return;}
+ const paid=data.filter(o=>o.payment_status==="paid");const gross=paid.reduce((n,o)=>n+Number(o.subtotal_cents||0),0);const commission=paid.reduce((n,o)=>n+Number(o.platform_commission_cents||0),0);$("sales-paid-total").textContent=money(gross);$("sales-commission-total").textContent=money(commission);$("sales-merchant-total").textContent=money(gross-commission);if(!data.length){host.innerHTML='<div class="empty-orders"><strong>Aucune commande pour le moment.</strong><p>Les nouvelles commandes apparaîtront ici dès que le paiement et l’ouverture des commandes seront activés.</p></div>';return;}
  host.innerHTML=data.map(o=>{
   const address=o.delivery_address_snapshot||{};
   const items=(o.order_items||[]).map(i=>'<li>'+esc(i.quantity)+' × '+esc(i.product_name_snapshot)+' <span>'+money(i.line_total_cents)+'</span></li>').join("");
