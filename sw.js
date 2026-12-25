@@ -1,4 +1,4 @@
-const CACHE='livzoo-static-v29';
+const CACHE='livzoo-static-v30';
 const ASSETS=[
  './','./index.html','./styles.css','./mobile-menu.css','./app.js','./manifest.webmanifest','./assets/icon.svg',
  './partner.html','./partner.css','./partner.js',
