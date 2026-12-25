@@ -1,16 +1,19 @@
 const URL="https://fgiblwnwmrhjvepbqedn.supabase.co",KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-",OWNER="d8abb451-8fa4-459a-88fc-9393d9e5de6d";
-const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id),fmt=c=>(Number(c||0)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:"sb-fgiblwnwmrhjvepbqedn-auth-token"} }),$=id=>document.getElementById(id),fmt=c=>(Number(c||0)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
 let rows=[];
 function loginError(t){$("login-error").textContent=t;}
 function showApp(){ $("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;}
 async function guard(){
- const {data:{session}}=await db.auth.getSession();
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError){loginError("Session indisponible : "+sessionError.message);return;}
  if(!session){$("login").hidden=false;$("app").hidden=true;return;}
  const {data:{user},error}=await db.auth.getUser();
- if(error||!user||user.id!==OWNER||user.app_metadata?.role!=="admin"){await db.auth.signOut();loginError("Accès refusé. Cet espace est réservé au propriétaire LIVZOO.");return;}
+ if(error||!user){loginError("Vérification de session impossible. Reconnecte-toi : "+(error?.message||"session expirée"));$("login").hidden=false;$("app").hidden=true;return;}
+ if(user.id!==OWNER||user.app_metadata?.role!=="admin"){loginError("Ce compte est connecté, mais il n'a pas les droits du propriétaire LIVZOO. Utilise le compte administrateur principal.");$("login").hidden=false;$("app").hidden=true;return;}
  showApp();await loadLedger();
 }
-$("login-form").addEventListener("submit",async e=>{e.preventDefault();loginError("Connexion…");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){loginError("Connexion impossible : "+error.message);return;}await guard();});
+$("login-form").addEventListener("submit",async e=>{e.preventDefault();loginError("Connexion…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){loginError("Connexion impossible : "+error.message);return;}if(!data?.session){loginError("Connexion sans session reçue. Réessaie une fois.");return;}await guard();});
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){$("app").hidden=true;$("login").hidden=false;}else if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"){setTimeout(guard,0);}});
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
 async function loadLedger(){
  $("ledger").innerHTML='<div class="loading">Actualisation des mouvements…</div>';
