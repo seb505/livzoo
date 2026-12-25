@@ -18,7 +18,7 @@ async function guard(){
   if(user.id!==OWNER||user.app_metadata?.role!=="admin"){loginError("Le compte est connecté, mais n'a pas les droits du propriétaire LIVZOO.");$("login").hidden=false;$("app").hidden=true;return;}
   showApp();await Promise.all([loadLedger(),loadAnalytics()]);
  })();
- try{return await guardPromise;}finally{guardPromise=null;}
+ try{return await guardPromise;}catch(err){$("login").hidden=false;$("app").hidden=true;loginError("Vérification de session impossible : "+(err?.message||"erreur réseau. Recharge la page."));}finally{guardPromise=null;}
 }
 $("login-form").addEventListener("submit",async e=>{
  e.preventDefault();const button=e.submitter||$("login-form").querySelector('button[type="submit"],button:not([type])');
