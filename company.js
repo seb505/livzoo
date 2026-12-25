@@ -57,7 +57,8 @@ async function loadAnalytics(){
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("analytics-refresh")?.addEventListener("click",loadAnalytics);
-\nfunction renderRows(){
+
+function renderRows(){
  const q=$("filter").value.trim().toLocaleLowerCase("fr"),kind=$("kind").value;
  const list=rows.filter(x=>(kind==="all"||x.entry_type===kind)&&[x.description,x.category,x.source_type].join(" ").toLocaleLowerCase("fr").includes(q));
  if(!list.length){$("ledger").innerHTML='<div class="empty">Aucun mouvement ne correspond à cette recherche.</div>';return;}
