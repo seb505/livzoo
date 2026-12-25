@@ -16,3 +16,5 @@
  .top-actions .menu-extra{display:flex}
  .top-actions .install-btn{justify-content:center}
 }
+
+#company-menu-link[hidden]{display:none!important}
