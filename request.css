@@ -17,3 +17,43 @@
 .request-empty{padding:20px;border:1px dashed #496075;border-radius:14px;text-align:center;color:#dce7ed}
 .request-empty p{margin:7px 0 0;color:var(--muted);font-size:13px}
 @media(max-width:380px){.request-overview{gap:6px}.request-overview>div{padding:10px 5px}.request-overview strong{font-size:19px}}
+
+/* Dedicated customer tracking screen */
+.tracking-main{max-width:900px;padding-top:26px}
+.tracking-hero{padding:22px 0 26px}
+.tracking-hero h1{font-size:clamp(38px,9vw,58px);letter-spacing:-2px;line-height:1.04;margin:10px 0 14px}
+.tracking-hero h1 em{color:var(--lime);font-style:normal}
+.tracking-hero .muted{max-width:620px;font-size:15px;line-height:1.6}
+.tracking-new{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px;min-height:48px}
+.tracking-panel{padding:clamp(18px,4vw,30px)}
+.tracking-panel .section-head{align-items:center}
+.tracking-panel .section-head h2{font-size:clamp(25px,6vw,34px)}
+.tracking-panel .section-head .muted{margin:5px 0 0;font-size:13px}
+.request-overview{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.request-overview>div{padding:15px 8px;border:1px solid #304a60;border-radius:15px;background:linear-gradient(145deg,#102337,#0b1928);text-align:center}
+.request-overview strong{display:block;color:var(--lime);font:800 25px Manrope}
+.request-overview span{display:block;color:#b8cbd6;font-size:11px;margin-top:4px}
+.tracking-card{padding:20px;border:1px solid #30495d;border-radius:18px;background:linear-gradient(145deg,#102337,#0b1928);box-shadow:0 12px 30px #0002}
+.tracking-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tracking-kicker{font-size:9px;letter-spacing:1.4px;color:#7dcfc9;font-weight:900}
+.tracking-card h3{margin:7px 0 4px;font:800 20px Manrope;color:#f2f7f9}
+.tracking-card h3 span{color:#9db0bc;font-size:15px}
+.tracking-card-top p{margin:0;color:#9eb2bf;font-size:13px}
+.tracking-card .status-pill{font-size:11px;padding:8px 12px;border:1px solid #ffffff12}
+.tracking-progress{display:flex;align-items:center;margin:22px 4px 7px}
+.tracking-progress .progress-dot{width:12px;height:12px;border-radius:50%;background:#405467;box-shadow:0 0 0 4px #40546722;flex:0 0 auto}
+.tracking-progress .progress-dot.done{background:var(--lime);box-shadow:0 0 0 4px #b8f36b22}
+.tracking-progress .progress-line{height:3px;flex:1;background:#34495b}
+.tracking-progress .progress-line.done{background:var(--lime)}
+.tracking-steps{display:flex;justify-content:space-between;color:#91a7b5;font-size:10px}
+.tracking-note{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:#142b3b;color:#b9d1db;font-size:13px;line-height:1.5}
+.tracking-quote{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff16}
+.tracking-quote small{display:block;color:#9eb2bf;font-size:11px}
+.tracking-quote strong{display:block;color:var(--lime);font:800 22px Manrope;margin-top:3px}
+.tracking-quote button{white-space:nowrap}
+.request-empty{padding:30px 18px;border:1px dashed #496075;border-radius:16px;text-align:center;color:#e5eff3}
+.request-empty strong{display:block;font:800 19px Manrope}
+.request-empty p{max-width:400px;margin:8px auto 16px;color:#9eb2bf;font-size:13px;line-height:1.5}
+.request-empty .primary{display:inline-flex;text-decoration:none}
+.empty-icon{display:block;font-size:30px;margin-bottom:10px}
+@media(max-width:600px){.tracking-main{width:calc(100% - 24px);padding-top:12px}.tracking-hero{padding:18px 0}.tracking-panel{padding:16px}.tracking-panel .section-head{align-items:flex-start}.tracking-panel .section-head .secondary{padding:10px;font-size:12px}.request-overview{gap:7px}.request-overview>div{padding:12px 4px}.request-overview strong{font-size:21px}.request-overview span{font-size:9px}.tracking-card{padding:16px}.tracking-card-top{display:block}.tracking-card .status-pill{display:inline-block;margin-top:10px}.tracking-quote{align-items:flex-start;flex-direction:column}.tracking-quote button{width:100%}}
