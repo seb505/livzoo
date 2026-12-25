@@ -121,3 +121,26 @@ footer{border-top:1px solid #ffffff17;padding:25px 0 30px}.footer-main,.footer-b
 
 /* Compteur public de la communauté LIVZOO */
 .community-count{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;margin:12px 0 0;padding:10px 15px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(110deg,#142d39,#10202d);box-shadow:0 8px 24px #0002}.community-count-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#b8f36b1c;color:var(--lime);font-size:19px}.community-count strong{display:block;color:var(--lime);font-size:19px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}.community-count small{display:block;margin-top:3px;color:#b1c1cf;font-size:10px;letter-spacing:.2px}@media(max-width:650px){.community-count{margin-top:9px;padding:8px 11px}.community-count-icon{width:30px;height:30px}.community-count strong{font-size:17px}}
+
+/* Histoire et lancement de LIVZOO */
+.origin-story{padding-top:8px;padding-bottom:38px}
+.origin-story-card{position:relative;overflow:hidden;padding:clamp(22px,4vw,42px);border:1px solid #b8f36b35;border-radius:24px;background:radial-gradient(ellipse at 92% 10%,#68e0d21c,transparent 36%),linear-gradient(135deg,#142b3b,#101e2d 72%);box-shadow:0 20px 55px #0003}
+.origin-story-card:after{content:"L+";position:absolute;right:24px;bottom:-45px;font:900 clamp(120px,22vw,230px)/1 Manrope;color:#b8f36b0b;pointer-events:none}
+.origin-story-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:28px;color:var(--lime);font-size:9px;font-weight:900;letter-spacing:1.5px}
+.origin-pulse{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)}
+.origin-date{margin-left:auto;padding:7px 10px;border:1px solid #b8f36b40;border-radius:99px;background:#b8f36b12}
+.origin-story-card h2{margin:10px 0 14px;font-size:clamp(30px,5vw,48px);letter-spacing:-1.8px}
+.origin-story-card h2 em{font-style:normal;color:var(--lime)}
+.origin-lead{max-width:680px;color:#c0ccd5;font-size:14px;line-height:1.8}
+.origin-facts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:25px 0}
+.origin-facts>div{padding:14px;border:1px solid #ffffff17;border-radius:14px;background:#ffffff08}
+.origin-facts strong,.origin-facts small{display:block}
+.origin-facts strong{color:var(--lime);font:800 clamp(16px,3vw,23px) Manrope}
+.origin-facts small{margin-top:5px;color:#aabac7;font-size:10px}
+.origin-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px}
+.origin-join,.origin-share{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:900;text-decoration:none}
+.origin-join{background:var(--lime);color:#142331}
+.origin-share{border:1px solid #ffffff2a;background:#ffffff0b;color:#f4f7f8}
+.origin-footnote{position:relative;z-index:1;margin:17px 0 0;color:#9eafbc;font-size:10px}
+.origin-footnote a{color:var(--lime)}
+@media(max-width:520px){.origin-story{padding-top:0;padding-bottom:25px}.origin-story-card{padding:20px 17px;border-radius:19px}.origin-story-top{margin-bottom:20px;font-size:8px}.origin-date{margin-left:0}.origin-facts{gap:7px}.origin-facts>div{padding:10px 8px}.origin-facts small{font-size:9px}.origin-actions>*{width:100%}}
