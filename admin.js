@@ -206,7 +206,23 @@ async function checkNewOrders(initial=false){
   }
  }
  knownOrderIds=ids;
+ const {data:requests}=await db.from("purchase_requests").select("id,status,item_name,requested_store_name").order("created_at",{ascending:false}).limit(50);
+ if(requests){
+  const requestIds=new Set(requests.map(r=>r.id));
+  if(knownPurchaseRequestIds&&!initial){
+   const freshRequests=requests.filter(r=>!knownPurchaseRequestIds.has(r.id)&&["submitted","checking","pending"].includes(String(r.status).toLowerCase()));
+   if(freshRequests.length){
+    if("Notification" in window&&Notification.permission==="granted"){
+     freshRequests.forEach(r=>new Notification("Nouvelle demande LIVZOO",{body:r.item_name+" × "+r.quantity+" · "+r.requested_store_name,icon:"./assets/icon.svg",tag:"livzoo-request-"+r.id,renotify:true}));
+    }
+    $("dispatch-message").textContent=freshRequests.length+" nouvelle(s) demande(s) d’achat reçue(s).";
+    await loadPurchaseRequests();
+   }
+  }
+  knownPurchaseRequestIds=requestIds;
+ }
 }
+let knownPurchaseRequestIds=null;
 function startOrderNotifications(){
  if(notificationTimer)clearInterval(notificationTimer);
  checkNewOrders(true);
