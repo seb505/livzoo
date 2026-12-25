@@ -13,4 +13,4 @@ $("login").addEventListener("click",async()=>{const {error}=await db.auth.signIn
 $("refresh").addEventListener("click",load);
 $("list").addEventListener("click",async e=>{const b=e.target.closest("[data-read]");if(!b)return;b.disabled=true;const {error}=await db.from("notifications").update({read_at:new Date().toISOString()}).eq("id",b.dataset.read);if(error){$("status").textContent="Impossible de marquer cette notification comme lue.";b.disabled=false;return;}await load();});
 db.auth.onAuthStateChange(()=>load());load();setInterval(load,30000);
-</script></body></html>
+</script><script src="./analytics.js?v=1"></script></body></html>
