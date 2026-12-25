@@ -13,7 +13,7 @@ async function guard(){
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user){loginError("La session n'a pas pu être vérifiée : "+(error?.message||"utilisateur introuvable"));$("login").hidden=false;$("app").hidden=true;return;}
   if(user.id!==OWNER||user.app_metadata?.role!=="admin"){loginError("Le compte est connecté, mais n'a pas les droits du propriétaire LIVZOO.");$("login").hidden=false;$("app").hidden=true;return;}
-  showApp();await loadLedger();
+  showApp();await Promise.all([loadLedger(),loadAnalytics()]);
  })();
  try{return await guardPromise;}finally{guardPromise=null;}
 }
@@ -40,7 +40,24 @@ async function loadLedger(){
  $("today").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  renderRows();
 }
-function renderRows(){
+
+async function loadAnalytics(){
+ const host=$("hour-chart");host.innerHTML='<div class="loading">Chargement des statistiques…</div>';
+ const now=new Date(),minuteAgo=new Date(now.getTime()-60000),hourAgo=new Date(now.getTime()-3600000),dayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const {data:views,error:viewError}=await db.from("livzoo_page_views").select("visitor_id,created_at,page_path").gte("created_at",dayStart.toISOString()).order("created_at",{ascending:false}).limit(10000);
+ if(viewError){host.innerHTML='<div class="empty">Statistiques indisponibles : '+esc(viewError.message)+'</div>';return;}
+ const v=views||[],at=t=>new Date(t).getTime(),minute=v.filter(x=>at(x.created_at)>=minuteAgo.getTime()),hour=v.filter(x=>at(x.created_at)>=hourAgo.getTime());
+ $("visits-minute").textContent=minute.length;$("visits-hour").textContent=hour.length;$("visits-day").textContent=v.length;$("visitors-day").textContent=new Set(v.map(x=>x.visitor_id)).size;
+ const {data:money,error:moneyError}=await db.from("company_ledger_entries").select("amount_cents,created_at").eq("entry_type","income").eq("category","client_payment").order("created_at",{ascending:false}).limit(10000);
+ if(moneyError){$("revenue-total").textContent="Indisponible";$("revenue-today").textContent="Indisponible";}else{const m=money||[];$("revenue-total").textContent=fmt(m.reduce((n,x)=>n+Number(x.amount_cents||0),0));$("revenue-today").textContent=fmt(m.filter(x=>at(x.created_at)>=dayStart.getTime()).reduce((n,x)=>n+Number(x.amount_cents||0),0));}
+ const buckets=[];for(let i=11;i>=0;i--){const start=new Date(now.getTime()-i*3600000);start.setMinutes(0,0,0);const end=new Date(start.getTime()+3600000);buckets.push({label:start.toLocaleTimeString("fr-FR",{hour:"2-digit"}),count:v.filter(x=>at(x.created_at)>=start.getTime()&&at(x.created_at)<end.getTime()).length});}
+ const max=Math.max(1,...buckets.map(x=>x.count));
+ host.innerHTML='<div class="bars">'+buckets.map(x=>'<div class="bar-col"><b>'+x.count+'</b><span style="height:'+Math.max(4,Math.round(x.count/max*100))+'%"></span><small>'+x.label+'</small></div>').join("")+'</div>';
+ $("chart-updated").textContent="Actualisé à "+now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("analytics-refresh")?.addEventListener("click",loadAnalytics);
+\nfunction renderRows(){
  const q=$("filter").value.trim().toLocaleLowerCase("fr"),kind=$("kind").value;
  const list=rows.filter(x=>(kind==="all"||x.entry_type===kind)&&[x.description,x.category,x.source_type].join(" ").toLocaleLowerCase("fr").includes(q));
  if(!list.length){$("ledger").innerHTML='<div class="empty">Aucun mouvement ne correspond à cette recherche.</div>';return;}
