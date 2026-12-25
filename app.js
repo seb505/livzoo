@@ -38,8 +38,16 @@ async function loadCommunityCount(){
   const total=Number(data);
   if(!Number.isSafeInteger(total)||total<0)throw new Error("Compteur indisponible");
   count.textContent=new Intl.NumberFormat("fr-FR").format(total);
+  const originCount=document.getElementById("origin-member-count");
+  const originCaption=document.getElementById("origin-member-caption");
+  if(originCount)originCount.textContent=new Intl.NumberFormat("fr-FR").format(total);
+  if(originCaption)originCaption.textContent=total===1?"premier membre":"premiers membres";
   label.textContent=total===1?"personne a rejoint LIVZOO": "personnes ont rejoint LIVZOO";
- }catch(error){console.warn("Compteur communauté:",error);count.textContent="";label.textContent="Une communauté locale en construction";}
+ }catch(error){console.warn("Compteur communauté:",error);count.textContent="";label.textContent="Une communauté locale en construction";
+  const originCount=document.getElementById("origin-member-count");
+  const originCaption=document.getElementById("origin-member-caption");
+  if(originCount)originCount.textContent="En construction";
+  if(originCaption)originCaption.textContent="Compteur momentanément indisponible";}
 }
 loadCommunityCount();
 const shareLivzooButton=document.getElementById("share-livzoo");
