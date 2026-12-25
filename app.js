@@ -42,6 +42,18 @@ async function loadCommunityCount(){
  }catch(error){console.warn("Compteur communauté:",error);count.textContent="";label.textContent="Une communauté locale en construction";}
 }
 loadCommunityCount();
+const shareLivzooButton=document.getElementById("share-livzoo");
+if(shareLivzooButton){
+ shareLivzooButton.addEventListener("click",async()=>{
+  const shareData={title:"LIVZOO démarre à Delle",text:"LIVZOO démarre son aventure locale le 25 décembre 2026. Rejoins les premiers membres et aide-nous à faire grandir le commerce local !",url:window.location.origin+window.location.pathname};
+  try{
+   if(navigator.share){await navigator.share(shareData);}
+   else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareData.text+" "+shareData.url);notify("Lien LIVZOO copié. Merci de donner de la force au projet !");}
+   else{notify("Partage indisponible sur ce navigateur.");}
+  }catch(error){if(error?.name!=="AbortError")notify("Le partage n’a pas pu être ouvert.");}
+ });
+}
+
 
 const localDirectory=[["Datira Café Restaurant","Restaurant • café","2 Place Raymond Forni, 90100 Delle","+33 3 84 36 09 68"],["Restaurant Viyane","Restaurant • pizzeria","15 Rue Saint-Nicolas, 90100 Delle","+33 3 84 19 09 11"],["Solo Pinsa","Restaurant • pinsa","27 Avenue du Général de Gaulle, 90100 Delle","+33 6 62 37 05 05"],["Intermarché SUPER Delle","Supermarché","37 Faubourg de Belfort, 90100 Delle","+33 3 84 56 49 90"],["Le Comptoir de Paul","Épicerie fine • traiteur","Promenade Aurélie Lopez, 90100 Delle","+33 6 45 38 49 62"],["Des Racines et des Fleurs","Fleuriste","20 Grande Rue, 90100 Delle","+33 3 84 55 06 17"],["Les Petites Gourmandises","Pâtisserie • chocolaterie","4 Grande Rue, 90100 Delle","+33 9 78 80 14 05"],["Jardin d’Eve","Boulangerie artisanale • ferme","15 Rue Jean Moulin, 90100 Delle","+33 7 68 79 41 56"],["L’Écrevisse","Restaurant","Florimont, 90100 Florimont","+33 3 84 19 42 39"],["Ferme de Saint-André • Bidaux Sylvestre","Producteur • vente à la ferme","Ferme Saint-André, 90100 Florimont","+33 3 84 29 61 73"],["Boulangerie Pâtisserie Demeusy","Boulangerie • café","Rue du Général Leclerc, 90600 Grandvillars","+33 3 84 23 58 44"],["Pâtisserie Boulangerie Tumay","Boulangerie • pâtisserie","2 Place du 18 Novembre 1944, 90600 Grandvillars","+33 3 84 23 52 27"],["Le Convivial","Restaurant","44 Rue du Général Leclerc, 90600 Grandvillars","+33 3 84 26 84 05"],["Il Trullo","Épicerie fine italienne","1 Place du 18 Novembre 1944, 90600 Grandvillars","+33 9 78 80 26 23"],["Au Crémeuhhh Comtois","Fromagerie • épicerie fine","17 Rue du Général Leclerc, 90600 Grandvillars","+33 9 87 36 15 72"],["Boucherie Roth","Boucherie • charcuterie","ZAC des Grands, 90600 Grandvillars","+33 3 84 56 57 10"],["Le Tie Break","Restaurant • traiteur","4 Rue Pierre de Coubertin, 90600 Grandvillars","+33 3 84 27 83 50"],["O’Souverain","Restaurant • restauration rapide","4 Rue du 18 Novembre, 90500 Beaucourt","+33 3 84 22 50 40"],["Le Marché des Coucous","Boucherie • fromagerie • épicerie fine","1 Place de la République, 90500 Beaucourt","+33 3 84 22 76 73"],["U Express Beaucourt","Supermarché","Rue Alfred Péchin, 90500 Beaucourt","+33 3 84 56 59 03"],["Café du Commerce chez Céline","Café • bar PMU","20 Rue Pierre Beucler, 90500 Beaucourt","+33 3 84 29 07 46"]];
 
