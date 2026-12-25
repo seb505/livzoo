@@ -9,7 +9,7 @@ async function verifySession(){
  if(!session){showLogin();return;}
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user||user.app_metadata?.role!=="admin"){await db.auth.signOut();showLogin("Ce compte n'a pas le rôle administrateur LIVZOO.");return;}
- showDashboard();await loadDashboard();await loadDispatch();await loadPurchaseRequests();startOrderNotifications();
+ showDashboard();await loadDashboard();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();startOrderNotifications();
 }
 
 async function loadPurchaseRequests(){
@@ -47,6 +47,20 @@ $("purchase-requests")?.addEventListener("click",async e=>{
  await loadPurchaseRequests();
 });
 
+async function loadPaymentStatus(){
+ const state=$("payment-state"),detail=$("payment-detail");
+ if(!state||!detail)return;
+ state.textContent="Vérification…";
+ const {data,error}=await db.rpc("livzoo_get_checkout_settings");
+ if(error){state.textContent="Indisponible";state.classList.add("payment-off");detail.textContent="Impossible de lire la configuration de paiement. Aucun paiement ne doit être considéré comme activé.";return;}
+ const settings=Array.isArray(data)?data[0]:data;
+ const enabled=!!settings?.online_payment_enabled;
+ state.textContent=enabled?"Activé côté LIVZOO":"Désactivé";
+ state.classList.toggle("payment-on",enabled);state.classList.toggle("payment-off",!enabled);
+ detail.textContent=enabled
+  ?"Le paramètre de paiement est activé. Vérifie que la clé Stripe live, le webhook live et le compte bancaire de versement sont opérationnels avant toute commande réelle."
+  :"Les paiements en ligne sont actuellement désactivés. Les clients ne peuvent pas encore payer sur LIVZOO. Le parcours de devis est prêt, mais le raccordement Stripe réel reste à effectuer.";
+}
 async function loadDashboard(){
  $("data-error").textContent="";
  const [orders,stores,tickets]=await Promise.all([
