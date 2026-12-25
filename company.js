@@ -1,5 +1,8 @@
 const URL="https://fgiblwnwmrhjvepbqedn.supabase.co",KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-",OWNER="d8abb451-8fa4-459a-88fc-9393d9e5de6d";
-const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id),fmt=c=>(Number(c||0)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const $=id=>document.getElementById(id);
+if(!window.supabase?.createClient){const el=$("login-error");if(el)el.textContent="Le module de connexion Supabase n'a pas chargé. Recharge la page avec une connexion Internet.";throw new Error("Supabase JS SDK indisponible");}
+const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const fmt=c=>(Number(c||0)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
 let rows=[];
 function loginError(t){$("login-error").textContent=t;}
 function showApp(){ $("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;}
@@ -8,7 +11,7 @@ async function guard(){
  if(guardPromise)return guardPromise;
  guardPromise=(async()=>{
   const {data:{session},error:sessionError}=await db.auth.getSession();
-  if(sessionError){loginError("Session indisponible : "+sessionError.message);return;}
+  if(sessionError){loginError("Session indisponible : "+sessionError.message);$("login").hidden=false;$("app").hidden=true;return;}
   if(!session){$("login").hidden=false;$("app").hidden=true;return;}
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user){loginError("La session n'a pas pu être vérifiée : "+(error?.message||"utilisateur introuvable"));$("login").hidden=false;$("app").hidden=true;return;}
@@ -18,11 +21,19 @@ async function guard(){
  try{return await guardPromise;}finally{guardPromise=null;}
 }
 $("login-form").addEventListener("submit",async e=>{
- e.preventDefault();const button=e.submitter;button.disabled=true;loginError("Connexion en cours…");
- const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error){loginError("Connexion impossible : "+error.message);button.disabled=false;return;}
- if(!data?.session){loginError("Supabase n'a pas retourné de session. Réessaie.");button.disabled=false;return;}
- await guard();button.disabled=false;
+ e.preventDefault();const button=e.submitter||$("login-form").querySelector('button[type="submit"],button:not([type])');
+ if(button){button.disabled=true;button.textContent="Connexion en cours…";}
+ loginError("Connexion à Supabase…");
+ try{
+  const email=$("email").value.trim(),password=$("password").value;
+  if(!email||!password)throw new Error("Renseigne ton adresse e-mail et ton mot de passe.");
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){loginError("Connexion refusée : "+(error.message||error.code||"vérifie l'adresse et le mot de passe."));return;}
+  if(!data?.session){loginError("Supabase n'a pas retourné de session. Réessaie.");return;}
+  loginError("Identifiants acceptés. Vérification des droits propriétaire…");
+  await guard();
+ }catch(err){loginError("Erreur de connexion : "+(err?.message||"réseau indisponible. Réessaie."));}
+ finally{if(button){button.disabled=false;button.textContent="Accéder à mon espace ↗";}}
 });
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){ $("app").hidden=true;$("login").hidden=false; }
