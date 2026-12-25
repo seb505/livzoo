@@ -1,7 +1,78 @@
 const URL="https://fgiblwnwmrhjvepbqedn.supabase.co",KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-",OWNER="d8abb451-8fa4-459a-88fc-9393d9e5de6d";
 const $=id=>document.getElementById(id);
-if(!window.supabase?.createClient){const el=$("login-error");if(el)el.textContent="Le module de connexion Supabase n'a pas chargé. Recharge la page avec une connexion Internet.";throw new Error("Supabase JS SDK indisponible");}
-const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const AUTH_STORE="livzoo-owner-auth-v1";
+let authSession=null,authListeners=[];
+function emitAuth(event,session){authListeners.forEach(fn=>{try{fn(event,session)}catch(e){console.error(e)}});}
+function readStoredSession(){try{return JSON.parse(localStorage.getItem(AUTH_STORE)||"null")}catch{return null}}
+function saveSession(session){authSession=session;try{if(session)localStorage.setItem(AUTH_STORE,JSON.stringify(session));else localStorage.removeItem(AUTH_STORE)}catch(e){console.warn("Session non persistée",e)}}
+async function api(path,{method="GET",token=null,body=null,prefer=null}={}){
+ const headers={"apikey":KEY,"Content-Type":"application/json"};
+ if(token)headers.Authorization="Bearer "+token;
+ if(prefer)headers.Prefer=prefer;
+ let response;
+ try{response=await fetch(URL+path,{method,headers,body:body===null?undefined:JSON.stringify(body),cache:"no-store"})}
+ catch(e){throw new Error("Impossible de joindre Supabase : "+(e.message||"réseau ou CORS"))}
+ const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{data={message:raw}}
+ if(!response.ok){const message=data?.msg||data?.message||data?.error_description||data?.error||("HTTP "+response.status);const error=new Error(String(message));error.status=response.status;error.code=data?.code;throw error}
+ return data;
+}
+async function refreshSession(session){
+ if(!session?.refresh_token)return null;
+ const data=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:session.refresh_token}});
+ const next={...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)};
+ saveSession(next);emitAuth("TOKEN_REFRESHED",next);return next;
+}
+const auth={
+ async signInWithPassword({email,password}){
+  try{
+   const data=await api("/auth/v1/token?grant_type=password",{method:"POST",body:{email,password}});
+   if(!data?.access_token||!data?.user)throw new Error("Supabase n'a pas retourné de session valide.");
+   const session={...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in||3600)};
+   saveSession(session);emitAuth("SIGNED_IN",session);return {data:{user:data.user,session},error:null};
+  }catch(error){return {data:{user:null,session:null},error};}
+ },
+ async getSession(){
+  try{
+   let session=authSession||readStoredSession();
+   if(session?.expires_at&&session.expires_at<Date.now()/1000+60)session=await refreshSession(session);
+   authSession=session;return {data:{session:session||null},error:null};
+  }catch(error){return {data:{session:null},error};}
+ },
+ async getUser(){
+  try{
+   const {data:{session},error}=await auth.getSession();if(error)throw error;
+   if(!session?.access_token)return {data:{user:null},error:null};
+   const user=await api("/auth/v1/user",{token:session.access_token});return {data:{user},error:null};
+  }catch(error){return {data:{user:null},error};}
+ },
+ async signOut(){
+  try{const session=authSession||readStoredSession();if(session?.access_token)await api("/auth/v1/logout",{method:"POST",token:session.access_token});}
+  finally{saveSession(null);emitAuth("SIGNED_OUT",null);}
+ },
+ onAuthStateChange(callback){authListeners.push(callback);return {data:{subscription:{unsubscribe(){authListeners=authListeners.filter(fn=>fn!==callback)}}}}}
+};
+class RestQuery{
+ constructor(table){this.table=table;this.params=new URLSearchParams();this.method="GET";this.payload=null;}
+ select(columns){this.params.set("select",columns);return this;}
+ order(column,{ascending=true}={}){this.params.append("order",column+"."+(ascending?"asc":"desc"));return this;}
+ limit(value){this.params.set("limit",String(value));return this;}
+ eq(column,value){this.params.set(column,"eq."+String(value));return this;}
+ gte(column,value){this.params.set(column,"gte."+String(value));return this;}
+ insert(payload){this.method="POST";this.payload=payload;return this;}
+ then(resolve,reject){
+  const run=async()=>{
+   try{
+    const {data:{session},error}=await auth.getSession();if(error)throw error;
+    if(!session?.access_token)throw new Error("Session administrateur absente. Reconnecte-toi.");
+    const suffix=this.params.toString()?"?"+this.params.toString():"";
+    const data=await api("/rest/v1/"+encodeURIComponent(this.table)+suffix,{method:this.method,token:session.access_token,body:this.payload,prefer:this.method==="POST"?"return=minimal":null});
+    return {data:this.method==="POST"?null:data,error:null};
+   }catch(error){return {data:null,error};}
+  };
+  return run().then(resolve,reject);
+ }
+}
+const db={auth,from(table){return new RestQuery(table)}};
 const fmt=c=>(Number(c||0)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
 let rows=[];
 function loginError(t){$("login-error").textContent=t;}
