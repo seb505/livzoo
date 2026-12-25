@@ -22,7 +22,8 @@ $("login-form").addEventListener("submit",async e=>{
  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
  if(error){loginError("Connexion impossible : "+error.message);button.disabled=false;return;}
  if(!data?.session){loginError("Supabase n'a pas retourné de session. Réessaie.");button.disabled=false;return;}
- await guard();button.disabled=false;
+ await guard();
+setInterval(()=>{if(!$("app").hidden)loadAnalytics();},60000);button.disabled=false;
 });
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){ $("app").hidden=true;$("login").hidden=false; }
