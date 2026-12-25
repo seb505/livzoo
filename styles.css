@@ -118,3 +118,6 @@ footer{border-top:1px solid #ffffff17;padding:25px 0 30px}.footer-main,.footer-b
  .livzoo-category-grid .category b{font-size:13px}.livzoo-category-grid .category small{font-size:9px}
  .quick-strip{margin-top:8px}
 }
+
+/* Compteur public de la communauté LIVZOO */
+.community-count{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;margin:12px 0 0;padding:10px 15px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(110deg,#142d39,#10202d);box-shadow:0 8px 24px #0002}.community-count-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#b8f36b1c;color:var(--lime);font-size:19px}.community-count strong{display:block;color:var(--lime);font-size:19px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}.community-count small{display:block;margin-top:3px;color:#b1c1cf;font-size:10px;letter-spacing:.2px}@media(max-width:650px){.community-count{margin-top:9px;padding:8px 11px}.community-count-icon{width:30px;height:30px}.community-count strong{font-size:17px}}
