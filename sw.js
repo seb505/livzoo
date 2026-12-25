@@ -1,10 +1,10 @@
-const CACHE='livzoo-static-v32';
+const CACHE='livzoo-static-v33';
 const ASSETS=[
  './','./index.html','./styles.css','./mobile-menu.css','./app.js','./manifest.webmanifest','./assets/icon.svg',
  './partner.html','./partner.css','./partner.js',
  './merchant.html','./merchant.css','./merchant.js',
  './store.html','./store.css','./store.js',
- './request.html','./request.css','./request.js',
+ './request.html','./request.css','./request.js','./suivi.html','./tracking.js',
  './recherche.html','./recherche.css','./recherche.js',
  './admin.html','./admin.css','./admin.js','./commande.html','./courier.html','./notifications.html','./profile.html','./profile.css','./profile.js'
 ];
@@ -24,7 +24,7 @@ self.addEventListener('push',event=>{
   body:String(payload.body||'Vous avez une nouvelle mise à jour.'),
   icon:'./assets/icon.svg',badge:'./assets/icon.svg',
   data:{url:typeof payload.url==='string'&&payload.url.startsWith('/')?payload.url:'./notifications.html'},
-  tag:payload.tag||'livzoo-update',renotify:false
+  tag:payload.tag||('livzoo-update-'+Date.now()),renotify:true,requireInteraction:true,silent:false,vibrate:[250,120,250,120,500]
  }));
 });
 self.addEventListener('notificationclick',event=>{
