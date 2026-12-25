@@ -206,7 +206,7 @@ async function checkNewOrders(initial=false){
   }
  }
  knownOrderIds=ids;
- const {data:requests}=await db.from("purchase_requests").select("id,status,item_name,requested_store_name").order("created_at",{ascending:false}).limit(50);
+ const {data:requests}=await db.from("purchase_requests").select("id,status,item_name,requested_store_name,quantity").order("created_at",{ascending:false}).limit(50);
  if(requests){
   const requestIds=new Set(requests.map(r=>r.id));
   if(knownPurchaseRequestIds&&!initial){
