@@ -9,7 +9,7 @@ async function verifySession(){
  if(!session){showLogin();return;}
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user||user.app_metadata?.role!=="admin"){await db.auth.signOut();showLogin("Ce compte n'a pas le rôle administrateur LIVZOO.");return;}
- showDashboard();await loadDashboard();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();await loadFeatureSuggestions();startOrderNotifications();
+ showDashboard();await loadDashboard();await loadCompanyLedger();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();await loadFeatureSuggestions();startOrderNotifications();
 }
 
 async function loadPurchaseRequests(){
