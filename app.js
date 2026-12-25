@@ -109,7 +109,7 @@ if(directoryGrid){
  function assortmentFor(item){return storeAssortments.find(x=>item[1].includes(x.match)||item[0].includes(x.match))||{icon:"🏬",cover:item[1].split("•")[0].trim(),items:["Produits et articles du commerce","Commandes spéciales","Renseignements auprès du commerçant"],source:"Catalogue détaillé à confirmer"};}
  const drawDirectory=()=>{
   const q=(directorySearch.value||"").trim().toLocaleLowerCase("fr"),city=directoryCity.value;
-  const filtered=localDirectory.filter(item=>(!city||item[2].includes(city))&&(!q||item.join(" ").toLocaleLowerCase("fr").includes(q)));
+  const filtered=localDirectory.filter(item=>(!city||item[2].includes(city))&&(!q||q.split("|").some(term=>item.join(" ").toLocaleLowerCase("fr").includes(term.trim()))));
   directoryGrid.innerHTML=filtered.map(item=>{
    const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(item[0]+" "+item[2]);
    const p=assortmentFor(item);
