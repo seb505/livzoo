@@ -174,7 +174,7 @@ $("dispatch-list")?.addEventListener("click",e=>{
  if(assign){const input=$("dispatch-list").querySelector('[data-courier-email="'+assign.dataset.order+'"]');const email=(input?.value||"").trim();if(!email){$("dispatch-message").textContent="Saisis l'e-mail du compte livreur.";return;}assignDelivery(assign.dataset.order,email,assign);}
 });
 $("dispatch-refresh")?.addEventListener("click",loadDispatch);
-const LIVZOO_VAPID_PUBLIC_KEY="BELzq-lV6Vwf9zXOerVBprPt0u0ZXdXmNoneFuSzHbGXRnUpyyRaT8ZMnQCXsnucYgPaKgPq5jMx5tApWM9T1n0";
+const LIVZOO_VAPID_PUBLIC_KEY="BN4KqrfhjYRgSdtPXieMdzmFIXunvZIeSv9k8X2oSjIP649xaSWO81GDnaYNR775IUlf5eekntRUjGKxmHKrGw4";
 function base64UrlToUint8Array(value){const padding="=".repeat((4-value.length%4)%4);const base=(value+padding).replace(/-/g,"+").replace(/_/g,"/");const raw=atob(base);return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 $("notifications-enable")?.addEventListener("click",async()=>{
  const button=$("notifications-enable");button.disabled=true;button.textContent="Activation…";
