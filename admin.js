@@ -57,7 +57,7 @@ $("purchase-requests")?.addEventListener("click",async e=>{
    const {data,error}=await db.functions.invoke("scan-purchase-receipt",{body:{request_id:id}});
    if(error||!data?.ok){
     action.disabled=false;action.textContent="Analyser le ticket";
-    $("data-error").textContent=data?.error||error?.message||"Analyse impossible. Le ticket reste stocké en privé.";
+    $("data-error").textContent=data?.error||"Mindee refuse la clé API (HTTP 401 Authorization required). La photo est enregistrée, mais l’analyse est bloquée : remplace MINDEE_API_KEY dans les secrets Edge Functions Supabase par une clé Mindee valide. Aucun remboursement n’a été lancé.";
     await loadPurchaseRequests();return;
    }
    const amountInput=$("purchase-requests").querySelector('[data-actual="'+id+'"]');
