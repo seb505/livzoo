@@ -15,7 +15,7 @@ async function verifySession(){
 async function loadPurchaseRequests(){
  const host=$("purchase-requests");if(!host)return;
  host.innerHTML='<p class="muted">Chargement des demandes…</p>';
- const {data,error}=await db.from("purchase_requests").select("id,customer_id,requested_store_name,requested_store_address,item_name,item_details,quantity,customer_budget_cents,status,quoted_product_price_cents,platform_commission_cents,service_fee_cents,delivery_fee_cents,total_cents,payment_status,purchased_total_cents,refund_amount_cents,refund_status,stripe_refund_id,delivery_address_snapshot,created_at").order("created_at",{ascending:false}).limit(50);
+ const {data,error}=await db.from("purchase_requests").select("id,customer_id,requested_store_name,requested_store_address,item_name,item_details,quantity,customer_budget_cents,status,quoted_product_price_cents,platform_commission_cents,service_fee_cents,delivery_fee_cents,total_cents,payment_status,purchased_total_cents,refund_amount_cents,refund_status,stripe_refund_id,receipt_ocr_status,receipt_merchant,receipt_total_cents,receipt_confidence,receipt_storage_path,delivery_address_snapshot,created_at").order("created_at",{ascending:false}).limit(50);
  if(error){host.textContent="Demandes indisponibles : "+error.message;return;}
  if(!data?.length){host.innerHTML='<p class="muted">Aucune demande reçue.</p>';return;}
  host.innerHTML=data.map(r=>{
@@ -24,20 +24,48 @@ async function loadPurchaseRequests(){
   let actions="";
   if(r.status==="submitted"||r.status==="checking") actions='<div class="purchase-actions"><label>Prix réel du produit (€)<input type="number" min="0.01" step="0.01" data-quote="'+r.id+'" placeholder="Ex. 18,50"></label><button class="send-purchase-quote" data-id="'+r.id+'">Envoyer le devis</button><button class="mark-unavailable" data-id="'+r.id+'">Indisponible</button></div>';
   else if(r.payment_status==="paid"&&(r.status==="quoted"||r.status==="paid")) actions='<div class="purchase-actions"><button class="purchase-start" data-id="'+r.id+'">Préparer l’achat</button></div>';
-  else if(r.payment_status==="paid"&&r.status==="purchasing") actions='<div class="purchase-actions"><label>Montant réellement payé (€)<input type="number" min="0.01" step="0.01" data-actual="'+r.id+'" placeholder="Total du ticket"></label><button class="purchase-dispatch" data-id="'+r.id+'">Enregistrer le ticket + rembourser la différence</button></div>';
+  else if(r.payment_status==="paid"&&r.status==="purchasing") actions='<div class="purchase-actions receipt-actions"><label>Photo du ticket<input type="file" accept="image/*" capture="environment" data-receipt="'+r.id+'"></label><button class="purchase-scan" data-id="'+r.id+'">Analyser le ticket</button><label>Montant des produits (€)<input type="number" min="0.01" step="0.01" data-actual="'+r.id+'" placeholder="Montant lu"></label><button class="purchase-dispatch" data-id="'+r.id+'">Valider + rembourser la différence</button></div>';
   else if(r.payment_status==="paid"&&r.status==="delivering") actions='<div class="purchase-actions"><button class="purchase-delivered" data-id="'+r.id+'">Confirmer la livraison</button></div>';
   const quote=r.quoted_product_price_cents!=null?'<small class="purchase-total">Devis : '+(r.total_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+' · Paiement : '+escapeHtml(r.payment_status)+'</small>':"";
   const actual=r.purchased_total_cents!=null?'<small>Achat réel : '+(r.purchased_total_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+' · Différence remboursée : '+(Number(r.refund_amount_cents||0)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+' · Remboursement : '+escapeHtml(r.refund_status||"à traiter")+'</small>':"";
-  return '<article class="store purchase-request"><div><b>'+escapeHtml(r.item_name)+' × '+r.quantity+'</b><small>'+escapeHtml(r.requested_store_name)+' · '+escapeHtml(r.requested_store_address||"Adresse non précisée")+'</small><small>'+escapeHtml(r.item_details||"Sans précision")+' · Budget max : '+budget+'</small><small>Livrer à : '+escapeHtml(address)+'</small><small>Reçue le '+new Date(r.created_at).toLocaleString("fr-FR")+' · '+escapeHtml(r.status)+'</small>'+quote+actual+'</div>'+actions+'</article>';
+  const receiptInfo=r.receipt_storage_path?'<small class="receipt-state">Ticket : '+escapeHtml(r.receipt_ocr_status||"envoyé")+' · '+escapeHtml(r.receipt_merchant||"commerce à vérifier")+' · '+(r.receipt_total_cents!=null?(r.receipt_total_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"}):"montant non lu")+' · confiance '+(r.receipt_confidence!=null?Math.round(Number(r.receipt_confidence)*100)+"%":"—")+'</small>':"";return '<article class="store purchase-request"><div><b>'+escapeHtml(r.item_name)+' × '+r.quantity+'</b><small>'+escapeHtml(r.requested_store_name)+' · '+escapeHtml(r.requested_store_address||"Adresse non précisée")+'</small><small>'+escapeHtml(r.item_details||"Sans précision")+' · Budget max : '+budget+'</small><small>Livrer à : '+escapeHtml(address)+'</small><small>Reçue le '+new Date(r.created_at).toLocaleString("fr-FR")+' · '+escapeHtml(r.status)+'</small>'+quote+actual+receiptInfo+'</div>'+actions+'</article>';
  }).join("");
 }
 $("purchase-refresh")?.addEventListener("click",loadPurchaseRequests);
 $("purchase-requests")?.addEventListener("click",async e=>{
- const quote=e.target.closest(".send-purchase-quote"),unavailable=e.target.closest(".mark-unavailable"),start=e.target.closest(".purchase-start"),dispatch=e.target.closest(".purchase-dispatch"),delivered=e.target.closest(".purchase-delivered");if(!quote&&!unavailable&&!start&&!dispatch&&!delivered)return;
- const action=quote||unavailable||start||dispatch||delivered;const id=action.dataset.id;action.disabled=true;
+ const quote=e.target.closest(".send-purchase-quote"),unavailable=e.target.closest(".mark-unavailable"),start=e.target.closest(".purchase-start"),scan=e.target.closest(".purchase-scan"),dispatch=e.target.closest(".purchase-dispatch"),delivered=e.target.closest(".purchase-delivered");if(!quote&&!unavailable&&!start&&!scan&&!dispatch&&!delivered)return;
+ const action=quote||unavailable||start||scan||dispatch||delivered;const id=action.dataset.id;action.disabled=true;
  let patch;
  if(unavailable){if(!confirm("Confirmer que le produit est indisponible ?")){action.disabled=false;return}patch={status:"unavailable"};}
  else if(start){if(!confirm("Le paiement est confirmé. Démarrer la préparation de l’achat ?")){action.disabled=false;return}patch={status:"purchasing"};}
+ else if(scan){
+  const fileInput=$("purchase-requests").querySelector('[data-receipt="'+id+'"]'),file=fileInput?.files?.[0];
+  if(!file){action.disabled=false;$("data-error").textContent="Prends une photo du ticket avec le bouton prévu, puis relance l’analyse.";return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>10*1024*1024){action.disabled=false;$("data-error").textContent="Format accepté : JPG, PNG ou WEBP, jusqu’à 10 Mo.";return;}
+  action.textContent="Envoi et lecture…";
+  try{
+   const bytes=await file.arrayBuffer(),digest=await crypto.subtle.digest("SHA-256",bytes),hash=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+   const {data:duplicate,error:dupError}=await db.from("purchase_requests").select("id").eq("receipt_sha256",hash).neq("id",id).limit(1);
+   if(dupError)throw new Error("Vérification anti-doublon impossible : "+dupError.message);
+   if(duplicate?.length)throw new Error("Ce ticket a déjà été utilisé pour une autre demande LIVZOO.");
+   const path=id+"/"+Date.now()+"-"+hash.slice(0,12)+"."+({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type]);
+   const {error:uploadError}=await db.storage.from("livzoo-receipts").upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw new Error("Envoi du ticket impossible : "+uploadError.message);
+   const {error:saveError}=await db.from("purchase_requests").update({receipt_storage_path:path,receipt_url:null,receipt_sha256:hash,receipt_ocr_status:"uploaded",receipt_review_status:"not_reviewed",receipt_ocr_result:null,receipt_merchant:null,receipt_date:null,receipt_total_cents:null,receipt_currency:null,receipt_confidence:null}).eq("id",id);
+   if(saveError)throw new Error("Ticket envoyé mais référence non enregistrée : "+saveError.message);
+   const {data,error}=await db.functions.invoke("scan-purchase-receipt",{body:{request_id:id}});
+   if(error||!data?.ok){
+    action.disabled=false;action.textContent="Analyser le ticket";
+    $("data-error").textContent=data?.error||error?.message||"Analyse impossible. Le ticket reste stocké en privé.";
+    await loadPurchaseRequests();return;
+   }
+   const amountInput=$("purchase-requests").querySelector('[data-actual="'+id+'"]');
+   if(data.total_amount_cents&&amountInput)amountInput.value=(data.total_amount_cents/100).toFixed(2);
+   $("data-error").textContent=data.message+(data.merchant?" Commerce lu : "+data.merchant+".":"")+(data.total_amount_cents?" Total lu : "+(data.total_amount_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+".":"");
+   await loadPurchaseRequests();
+  }catch(err){action.disabled=false;action.textContent="Analyser le ticket";$("data-error").textContent=err?.message||"Erreur pendant l’envoi du ticket.";}
+  return;
+ }
  else if(dispatch){const input=$("purchase-requests").querySelector('[data-actual="'+id+'"]'),amount=Number(input?.value);if(!Number.isFinite(amount)||amount<=0||amount>10000){action.disabled=false;$("data-error").textContent="Saisis le montant réellement payé sur le ticket.";return}if(!confirm("Confirmer le ticket à "+amount.toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+" ? LIVZOO calculera et demandera à Stripe le remboursement de la différence sur le prix des produits.")){action.disabled=false;return}action.textContent="Calcul et remboursement…";const {data,error}=await db.functions.invoke("finalize-purchase-request",{body:{request_id:id,actual_total_cents:Math.round(amount*100)}});if(error||!data?.ok){action.disabled=false;action.textContent="Enregistrer le ticket + rembourser la différence";$("data-error").textContent=data?.error||error?.message||"Le remboursement n’a pas été confirmé. Vérifie Stripe avant toute nouvelle tentative.";return}$("data-error").textContent=data.refund_amount_cents>0?"Ticket enregistré. Remboursement "+(data.refund_amount_cents/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"})+" · Statut Stripe : "+data.refund_status+".":"Ticket enregistré. Aucun remboursement nécessaire, car le montant correspond au devis.";await loadPurchaseRequests();return;}
  else if(delivered){if(!confirm("Confirmer que le client a bien reçu sa commande ?")){action.disabled=false;return}patch={status:"delivered"};}
  else{const input=$("purchase-requests").querySelector('[data-quote="'+id+'"]'),amount=Number(input?.value);if(!Number.isFinite(amount)||amount<=0||amount>10000){action.disabled=false;$("data-error").textContent="Saisis un prix réel valide.";return}patch={quoted_product_price_cents:Math.round(amount*100),status:"quoted",quote_expires_at:new Date(Date.now()+24*60*60*1000).toISOString()};}
