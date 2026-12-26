@@ -57,3 +57,5 @@
 .request-empty .primary{display:inline-flex;text-decoration:none}
 .empty-icon{display:block;font-size:30px;margin-bottom:10px}
 @media(max-width:600px){.tracking-main{width:calc(100% - 24px);padding-top:12px}.tracking-hero{padding:18px 0}.tracking-panel{padding:16px}.tracking-panel .section-head{align-items:flex-start}.tracking-panel .section-head .secondary{padding:10px;font-size:12px}.request-overview{gap:7px}.request-overview>div{padding:12px 4px}.request-overview strong{font-size:21px}.request-overview span{font-size:9px}.tracking-card{padding:16px}.tracking-card-top{display:block}.tracking-card .status-pill{display:inline-block;margin-top:10px}.tracking-quote{align-items:flex-start;flex-direction:column}.tracking-quote button{width:100%}}
+
+.receipt-download{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:11px 14px;border:1px solid #8ccf64;border-radius:10px;background:#172b25;color:#d5ffb2;font:inherit;font-weight:800;cursor:pointer}.receipt-download:disabled{opacity:.55}
