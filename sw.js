@@ -1,4 +1,4 @@
-const CACHE='livzoo-static-v53';
+const CACHE='livzoo-static-v54';
 const ASSETS=[
  './','./index.html','./styles.css','./mobile-menu.css','./app.js','./analytics.js','./company-menu.js','./company.html','./company.css','./company.js','./manifest.webmanifest','./assets/icon.svg',
  './partner.html','./partner.css','./partner.js',
@@ -6,7 +6,7 @@ const ASSETS=[
  './store.html','./store.css','./store.js',
  './request.html','./request.css','./request.js','./suivi.html','./tracking.js','./commande-detail.html','./commande-detail.js',
  './recherche.html','./recherche.css','./recherche.js',
- './admin.html','./admin.css','./admin.js','./commande.html','./courier.html','./courier-live.js','./livraison.html','./livraison.js','./notifications.html','./profile.html','./profile.css','./profile.js'
+ './admin.html','./admin.css','./admin.js','./commande.html','./courier.html','./courier-live.js','./courier.html','./livraison.html','./livraison.js','./notifications.html','./profile.html','./profile.css','./profile.js'
 ];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
