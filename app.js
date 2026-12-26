@@ -216,3 +216,21 @@ if(productGrid){
  filters.forEach(button=>button.addEventListener("click",()=>{filters.forEach(b=>b.classList.toggle("active",b===button));productSearch.value=button.dataset.term;searchProducts(button.dataset.term);}));
  searchProducts("pâtes");
 }
+
+// LIVZOO courier workspace: keep the entry visible in the home hamburger menu.
+(function ensureCourierMenuEntry(){
+ const install=()=>{
+  const menu=document.getElementById("top-menu");
+  if(!menu)return;
+  let link=document.getElementById("courier-menu-link");
+  if(!link){link=document.createElement("a");link.id="courier-menu-link";link.href="./courier.html";link.className="account";link.textContent="🛵 Espace livreur · Livraisons disponibles";}
+  link.style.cssText="display:flex!important;visibility:visible!important;opacity:1!important;width:100%;min-height:48px;align-items:center;padding:12px 14px;border:1px solid #b8f36b66;border-radius:12px;background:#b8f36b12;color:#c8f58d;font-weight:800;text-decoration:none";
+  let section=document.getElementById("courier-space-block");
+  if(!section){section=document.createElement("div");section.id="courier-space-block";section.style.cssText="display:block!important;width:100%;margin-top:8px;padding-top:10px;border-top:1px solid #ffffff24";}
+  section.innerHTML='<div style="padding:5px 8px;color:#8fded9;font-size:10px;font-weight:900;letter-spacing:1.6px">MES ESPACES</div>';
+  section.appendChild(link);
+  const admin=menu.querySelector('a[href="./admin.html"]');
+  if(admin)menu.insertBefore(section,admin);else menu.appendChild(section);
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+})();
