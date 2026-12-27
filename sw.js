@@ -1,5 +1,4 @@
-const CACHE='livzoo-static-v68';
-const ASSETS=['./styles.css','./mobile-menu.css','./assets/icon.svg'];
+const CACHE='livzoo-static-v69';
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(
  caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('livzoo-static-')&&key!==CACHE).map(key=>caches.delete(key))))
@@ -9,9 +8,9 @@ self.addEventListener('fetch',event=>{
  const request=event.request;
  const url=new URL(request.url);
  if(request.method!=="GET"||url.origin!==self.location.origin)return;
- const isDocument=request.mode==="navigate"||url.pathname.endsWith("/index.html")||/\\.(?:html|js|css)$/.test(url.pathname);
+ const isDocument=request.mode==="navigate"||url.pathname.endsWith("/index.html")||/\.(?:html|js|css)$/.test(url.pathname);
  if(isDocument){
-  event.respondWith(fetch(request,{cache:"no-store"}).catch(()=>caches.match(request).then(cached=>cached||caches.match("./index.html"))));
+  event.respondWith(fetch(request,{cache:"no-store"}));
   return;
  }
  event.respondWith(caches.open(CACHE).then(async cache=>{
