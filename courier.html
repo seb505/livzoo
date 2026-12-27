@@ -37,6 +37,7 @@ async function load(){
  }).join("");
  initSignaturePads();
 }
+window.addEventListener("livzoo-delivery-status-changed",()=>{load();});
 $("login-button").addEventListener("click",async()=>{const button=$("login-button"),errorBox=$("login-error");button.disabled=true;button.textContent="Connexion…";errorBox.hidden=true;errorBox.textContent="";try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){errorBox.hidden=false;errorBox.textContent=error.message;return;}await boot();}catch(error){errorBox.hidden=false;errorBox.textContent=error?.message||"Connexion impossible. Vérifie ta connexion Internet puis réessaie.";}finally{button.disabled=false;button.textContent="Se connecter";}});
 $("refresh").addEventListener("click",load);$("logout").addEventListener("click",async()=>{await db.auth.signOut();await boot();});
 $("available-tasks").addEventListener("click",async e=>{const b=e.target.closest("[data-accept],[data-decline]");if(!b)return;b.disabled=true;const action=b.dataset.accept?"accept":"decline";b.textContent=action==="accept"?"Acceptation…":"Refus…";const {data,error}=await db.functions.invoke("purchase-delivery-location",{body:{action,request_id:b.dataset.accept||b.dataset.decline}});if(error||data?.error){$("message").textContent=data?.error||error?.message||"Action impossible.";b.disabled=false;return;}if(action==="accept")$("message").textContent="Livraison acceptée. Elle apparaît maintenant dans ta tournée.";await load();});
