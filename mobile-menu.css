@@ -22,3 +22,6 @@
 @media(max-width:900px){.top-actions a#courier-menu-link,.top-actions a#courier-menu-link,.top-actions .courier-menu-link{display:flex!important;visibility:visible!important;opacity:1!important;order:4!important}.top-actions .menu-section-label{display:block;padding:10px 8px 2px;color:#8fded9;font-size:10px;font-weight:900;letter-spacing:1.6px}.top-actions a#courier-menu-link,.top-actions .courier-menu-link{border-color:#b8f36b66;background:#b8f36b12!important;color:#c8f58d!important}}
 
 @media(max-width:900px){#courier-space-block{display:block!important;visibility:visible!important;opacity:1!important}#courier-menu-link{display:flex!important;visibility:visible!important;opacity:1!important;order:4!important;min-height:48px!important;width:100%!important}}
+
+/* Explicitly keep the LIVZOO courier entry visible in the mobile hamburger. */
+@media(max-width:900px){#top-menu #courier-menu-link{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;order:4!important}}
