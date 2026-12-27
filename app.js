@@ -10,7 +10,7 @@ let installPrompt=null;const installButton=document.getElementById("install-app"
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;installButton.hidden=false;});
 installButton.addEventListener("click",async()=>{if(!installPrompt){notify("Dans Chrome : menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».");return;}installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;installButton.hidden=true;if(choice.outcome==="accepted")notify("L'installation de LIVZOO a été lancée.");});
 window.addEventListener("appinstalled",()=>{installButton.hidden=true;notify("LIVZOO est installée sur ton téléphone.");});
-if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker indisponible",error)));}
+if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>registration.update()).catch(error=>console.warn("Service worker indisponible",error)));}
 const PUBLIC_SUPABASE_URL="https://fgiblwnwmrhjvepbqedn.supabase.co";
 const PUBLIC_SUPABASE_KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-";
 const storeList=document.getElementById("store-list");
