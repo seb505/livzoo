@@ -13,12 +13,13 @@ window.addEventListener("appinstalled",()=>{installButton.hidden=true;notify("LI
 if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>registration.update()).catch(error=>console.warn("Service worker indisponible",error)));}
 const PUBLIC_SUPABASE_URL="https://fgiblwnwmrhjvepbqedn.supabase.co";
 const PUBLIC_SUPABASE_KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-";
+window.livzooSupabase=window.supabase.createClient(PUBLIC_SUPABASE_URL,PUBLIC_SUPABASE_KEY);
 const storeList=document.getElementById("store-list");
 function escapeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 async function loadPartnerStores(){
  if(!storeList||!window.supabase){if(storeList)storeList.innerHTML='<div class="store-empty">Le catalogue est momentanément indisponible. Réessaie dans un instant.</div>';return;}
  try{
-  const client=window.supabase.createClient(PUBLIC_SUPABASE_URL,PUBLIC_SUPABASE_KEY);
+  const client=window.livzooSupabase;
   const {data,error}=await client.from("stores").select("id,name,description,city,postal_code,accepts_orders").eq("status","active").order("name",{ascending:true}).limit(30);
   if(error)throw error;
   if(!data||data.length===0){storeList.innerHTML='<div class="store-empty"><strong>Le réseau de partenaires se construit.</strong><br>Aucun commerce n’a encore activé la prise de commandes. Les commerces apparaîtront ici dès leur validation. Pas de faux magasins, promis.</div>';return;}
@@ -32,7 +33,7 @@ async function loadCommunityCount(){
  const label=document.getElementById("community-member-label");
  if(!count||!window.supabase)return;
  try{
-  const client=window.supabase.createClient(PUBLIC_SUPABASE_URL,PUBLIC_SUPABASE_KEY);
+  const client=window.livzooSupabase;
   const {data,error}=await client.rpc("livzoo_public_member_count");
   if(error)throw error;
   const total=Number(data);
