@@ -1,21 +1,26 @@
-const CACHE='livzoo-static-v67';
-const ASSETS=[
- './','./index.html','./styles.css','./mobile-menu.css','./app.js','./analytics.js','./company-menu.js','./company.html','./company.css','./company.js','./manifest.webmanifest','./assets/icon.svg',
- './partner.html','./partner.css','./partner.js',
- './merchant.html','./merchant.css','./merchant.js',
- './store.html','./store.css','./store.js',
- './request.html','./request.css','./request.js','./suivi.html','./tracking.js','./commande-detail.html','./commande-detail.js',
- './recherche.html','./recherche.css','./recherche.js',
- './admin.html','./admin.css','./admin.js','./commande.html','./courier.html','./courier-live.js','./courier.html','./livraison.html','./livraison.js','./notifications.html','./profile.html','./profile.css','./profile.js'
-];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+const CACHE='livzoo-static-v68';
+const ASSETS=['./styles.css','./mobile-menu.css','./assets/icon.svg'];
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil(
+ caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('livzoo-static-')&&key!==CACHE).map(key=>caches.delete(key))))
+ .then(()=>self.clients.claim())
+));
 self.addEventListener('fetch',event=>{
- if(event.request.method!=="GET"||new URL(event.request.url).origin!==location.origin)return;
- event.respondWith((event.request.mode==="navigate"||new URL(event.request.url).pathname.endsWith("/index.html")||/\.(?:html|js|css)$/.test(new URL(event.request.url).pathname)?fetch(event.request,{cache:"no-store"}).catch(()=>caches.match(event.request)):caches.match(event.request).then(cached=>cached||fetch(event.request))).then(response=>{
-  if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
+ const request=event.request;
+ const url=new URL(request.url);
+ if(request.method!=="GET"||url.origin!==self.location.origin)return;
+ const isDocument=request.mode==="navigate"||url.pathname.endsWith("/index.html")||/\\.(?:html|js|css)$/.test(url.pathname);
+ if(isDocument){
+  event.respondWith(fetch(request,{cache:"no-store"}).catch(()=>caches.match(request).then(cached=>cached||caches.match("./index.html"))));
+  return;
+ }
+ event.respondWith(caches.open(CACHE).then(async cache=>{
+  const cached=await cache.match(request);
+  if(cached)return cached;
+  const response=await fetch(request);
+  if(response.ok)cache.put(request,response.clone());
   return response;
- }).catch(()=>caches.match("./index.html")));
+ }));
 });
 self.addEventListener('push',event=>{
  let payload={title:'LIVZOO',body:'Vous avez une nouvelle mise à jour.',url:'./notifications.html'};
