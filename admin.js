@@ -1,15 +1,33 @@
 const SUPABASE_URL="https://fgiblwnwmrhjvepbqedn.supabase.co";
 const SUPABASE_KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ADMIN_OWNER_ID="d8abb451-8fa4-459a-88fc-9393d9e5de6d";
 const $=id=>document.getElementById(id);
 function showLogin(message=""){ $("login-panel").hidden=false;$("dashboard").hidden=true;$("login-error").textContent=message;}
 function showDashboard(){ $("login-panel").hidden=true;$("dashboard").hidden=false;}
 async function verifySession(){
- const {data:{session}}=await db.auth.getSession();
- if(!session){showLogin();return;}
- const {data:{user},error}=await db.auth.getUser();
- if(error||!user||user.app_metadata?.role!=="admin"){await db.auth.signOut();showLogin("Ce compte n'a pas le rôle administrateur LIVZOO.");return;}
- showDashboard();await loadDashboard();await loadCompanyLedger();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();await loadFeatureSuggestions();startOrderNotifications();
+ try{
+  let {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw new Error("Lecture de session impossible : "+sessionError.message);
+  if(!session){showLogin();return;}
+  let {data:{user},error}=await db.auth.getUser();
+  if(error)throw new Error("Vérification du compte impossible : "+error.message);
+  // Refresh once: Supabase JWT app_metadata can remain stale after an admin role update.
+  if(user&&user.app_metadata?.role!=="admin"&&user.id!==ADMIN_OWNER_ID){
+   const {data:refreshed,error:refreshError}=await db.auth.refreshSession();
+   if(!refreshError&&refreshed?.session){
+    const checked=await db.auth.getUser();
+    user=checked.data?.user||user;
+    error=checked.error;
+   }
+  }
+  // The original owner account remains an explicit allowlisted administrator as a safe fallback.
+  if(error||!user||(user.app_metadata?.role!=="admin"&&user.id!==ADMIN_OWNER_ID)){
+   showLogin("Connexion réussie, mais les droits administrateur ne sont pas confirmés. Déconnecte-toi puis reconnecte-toi. Si le message persiste, contacte le support LIVZOO.");
+   return;
+  }
+  showDashboard();await loadDashboard();await loadCompanyLedger();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();await loadFeatureSuggestions();startOrderNotifications();
+ }catch(err){showLogin(err?.message||"Impossible de vérifier la session. Réessaie.");}
 }
 
 async function loadPurchaseRequests(){
@@ -112,7 +130,7 @@ async function loadDashboard(){
  }
 }
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-$("login-form").addEventListener("submit",async e=>{e.preventDefault();$("login-error").textContent="Connexion…";const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){showLogin("Connexion impossible : "+error.message);return;}await verifySession();});
+$("login-form").addEventListener("submit",async e=>{e.preventDefault();const button=$("login-form").querySelector('button[type="submit"]');button.disabled=true;button.textContent="Connexion…";$("login-error").textContent="Vérification des identifiants…";try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){showLogin("Connexion impossible : "+error.message);return;}if(!data?.session){showLogin("Supabase n'a pas renvoyé de session. Réessaie.");return;}await verifySession();}catch(err){showLogin("Erreur de connexion : "+(err?.message||"erreur inconnue"));}finally{button.disabled=false;button.textContent="Se connecter";}});
 $("logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin("Session fermée.");});
 $("refresh").addEventListener("click",async()=>{await loadDashboard();await loadDispatch();});
 verifySession();
@@ -255,7 +273,7 @@ function startOrderNotifications(){
  notificationTimer=setInterval(()=>checkNewOrders(false),20000);
 }
 
-const COMPANY_OWNER_ID="d8abb451-8fa4-459a-88fc-9393d9e5de6d";
+const COMPANY_OWNER_ID=ADMIN_OWNER_ID;
 const euro=c=>(Number(c||0)/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
 async function loadCompanyLedger(){
  const host=$("company-ledger-list");if(!host)return;
