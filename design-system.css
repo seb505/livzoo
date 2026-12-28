@@ -163,3 +163,5 @@ body:has(.job) main:before{
 body:has(.job) main>.panel{background:linear-gradient(145deg,rgba(17,44,52,.98),rgba(8,23,35,.98))!important}
 body:has(.job) main h1{font-size:clamp(35px,8vw,52px);line-height:1.02}
 @media(max-width:640px){body:has(.job) main:before{min-height:138px;padding:18px}}
+
+/* LIVZOO visual refresh release trigger: all page cache versions synchronized. */
