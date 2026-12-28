@@ -12,8 +12,8 @@ input{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line)
 .parcel-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #8bb9bf55;border-radius:17px;background:#081923;margin:12px 0;overflow:hidden}
 .parcel-stat{text-align:center;padding:13px 5px;min-width:0}.parcel-stat+.parcel-stat{border-left:1px solid #8bb9bf44}
 .parcel-stat strong{display:block;color:#baff00;font-size:23px;line-height:1.2}.parcel-stat span{display:block;color:#c0cdd4;font-size:10px;font-weight:750;margin-top:3px}
-.parcel-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 9px;margin:12px 0;scrollbar-width:none}.parcel-filters::-webkit-scrollbar{display:none}
-.parcel-filter{flex:none;border:1px solid #8bb9bf55;border-radius:999px;padding:10px 14px;background:#0b1c29;color:#d9e5e9;font-size:12px;font-weight:850}
+.parcel-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:3px 1px 9px;margin:12px 0}
+.parcel-filter{min-width:0;white-space:nowrap;border:1px solid #8bb9bf55;border-radius:999px;padding:10px 5px;background:#0b1c29;color:#d9e5e9;font-size:clamp(9px,2.7vw,12px);font-weight:850;text-align:center;overflow:hidden;text-overflow:ellipsis}
 .parcel-filter[aria-pressed=true]{background:#baff00;color:#07131a;border-color:#baff00}
 .parcel-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .parcel-section-head h2{margin:0;font-size:20px}
@@ -25,7 +25,8 @@ input{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line)
 .parcel-reminder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;text-align:center}
 .parcel-reminder-grid div{padding:9px 5px;border-right:1px solid #baff0040;font-size:11px;color:#c7d4d8;line-height:1.45}
 .parcel-reminder-grid div:last-child{border:0}.parcel-reminder-grid b{display:block;color:#baff00;font-size:21px;margin-bottom:5px}
-@media(max-width:390px){.parcel-stat span{font-size:9px}.parcel-filter{padding:9px 11px}.parcel-hero{padding:18px 15px}}
+@media(max-width:380px){.parcel-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.parcel-filter{font-size:11px;padding:10px 8px}}
+@media(max-width:390px){.parcel-stat span{font-size:9px}.parcel-hero{padding:18px 15px}}
 </style></head><body><header class="topbar"><a class="brand" href="./index.html"><span class="mark">L</span><span>LIV<span class="lime">ZOO</span></span></a><a class="account" href="./courier.html">← Espace livreur</a></header><main>
 <div class="parcel-masthead"><span class="masthead-icon" aria-hidden="true">📦</span><span>LIVZOO · MISSIONS COLIS<small>Retraits et livraisons de colis vérifiés</small></span></div>
 <section class="parcel-hero"><span class="hero-kicker">📦 ESPACE LIVREUR</span><h1>Récupération <em>de colis</em></h1><p>Récupérez, transportez et livrez vos colis en toute sécurité avec LIVZOO.</p></section>
