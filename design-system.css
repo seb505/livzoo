@@ -112,15 +112,14 @@ th{background:#183448}
 td{background:rgba(7,20,31,.62)}
 /* Courier dashboard gets a branded masthead without touching its mission logic. */
 body:has(#availability-panel) main:before{
- content:"LIVZOO  •  ESPACE LIVREUR";
- display:flex;align-items:flex-end;min-height:176px;margin:0 0 17px;padding:24px;
- border:1px solid rgba(186,255,0,.28);border-radius:23px;
- color:#d5ff78;font:900 11px Manrope,sans-serif;letter-spacing:.2em;
+ content:"🛵  LIVZOO  •  ESPACE LIVREUR";
+ display:flex;align-items:center;min-height:66px;margin:0 0 13px;padding:15px 19px;
+ border:1px solid rgba(186,255,0,.28);border-radius:18px;
+ color:#d5ff78;font:900 11px Manrope,sans-serif;letter-spacing:.16em;
  background:
-  radial-gradient(circle at 84% 28%,rgba(186,255,0,.22),transparent 20%),
-  radial-gradient(circle at 80% 70%,rgba(26,179,156,.22),transparent 32%),
-  linear-gradient(115deg,rgba(5,17,27,.98),rgba(12,40,49,.92) 58%,rgba(6,19,29,.98));
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 18px 42px rgba(0,0,0,.22);
+  radial-gradient(circle at 88% 50%,rgba(186,255,0,.18),transparent 25%),
+  linear-gradient(105deg,rgba(5,17,27,.98),rgba(12,40,49,.94) 58%,rgba(6,19,29,.98));
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 10px 26px rgba(0,0,0,.2);
 }
 body:has(#availability-panel) main{max-width:760px}
 body:has(#availability-panel) main>.panel:first-of-type,
@@ -144,7 +143,7 @@ body:has(#availability-panel) #refresh{background:rgba(186,255,0,.12)!important;
  .support-card,.partner-card,.company-card,.request-card,.order-card,
  .notification-card,.parcel-feature,.parcel-panel,.subpanel,.login-panel{border-radius:18px!important}
  .mobile-nav,.search-nav{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
- body:has(#availability-panel) main:before{min-height:148px;padding:19px;border-radius:19px}
+ body:has(#availability-panel) main:before{min-height:58px;padding:13px 15px;border-radius:16px;font-size:10px}
 }
 @media(prefers-reduced-motion:no-preference){
  .panel,.task,.job,.store-card,.product-card,.metric-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
@@ -153,8 +152,8 @@ body:has(#availability-panel) #refresh{background:rgba(186,255,0,.12)!important;
 
 /* Parcel courier page: branded mission masthead matching the courier dashboard. */
 body:has(.job) main:before{
- content:"LIVZOO  •  RÉCUPÉRATION DE COLIS";
- display:flex;align-items:flex-end;min-height:160px;margin:0 0 16px;padding:22px;
+ content:"📦  LIVZOO  •  RÉCUPÉRATION DE COLIS";
+ display:flex;align-items:center;min-height:68px;margin:0 0 13px;padding:16px 19px;
  border:1px solid rgba(186,255,0,.28);border-radius:22px;color:#d5ff78;
  font:900 10px Manrope,sans-serif;letter-spacing:.2em;
  background:radial-gradient(circle at 82% 25%,rgba(186,255,0,.2),transparent 22%),radial-gradient(circle at 88% 90%,rgba(26,179,156,.2),transparent 34%),linear-gradient(115deg,#06131e,#12303b 62%,#071722);
@@ -162,7 +161,7 @@ body:has(.job) main:before{
 }
 body:has(.job) main>.panel{background:linear-gradient(145deg,rgba(17,44,52,.98),rgba(8,23,35,.98))!important}
 body:has(.job) main h1{font-size:clamp(35px,8vw,52px);line-height:1.02}
-@media(max-width:640px){body:has(.job) main:before{min-height:138px;padding:18px}}
+@media(max-width:640px){body:has(.job) main:before{min-height:58px;padding:13px 15px;font-size:10px}}
 
 /* LIVZOO visual refresh release trigger: all page cache versions synchronized. */
 
