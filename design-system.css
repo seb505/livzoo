@@ -24,3 +24,129 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @media(max-width:900px){.topbar{min-height:66px}.top-actions{background:rgba(13,29,44,.98)!important;border:1px solid var(--line-strong)!important;border-radius:17px!important;box-shadow:0 22px 50px rgba(0,0,0,.48)!important}.top-actions .account{border:1px solid var(--line)!important;background:rgba(255,255,255,.035)!important}.menu-toggle{background:#152a3d!important;border-color:var(--line-strong)!important}}
 @media(max-width:640px){body{font-size:14px}.topbar,main,footer{width:min(100% - 28px,1160px)}.section{padding:30px 0 38px}.section-head{align-items:flex-start;flex-direction:column;gap:8px}.section-head h2{font-size:clamp(25px,7vw,34px)}.panel,.live-card,.confirm-card,.request-panel,.store-hero,.cart-panel,.profile-card,.auth-card,.support-card,.partner-card,.company-card,.admin-card,.metric-card,.notification-card,.request-card,.order-card{border-radius:16px!important}.checkout-grid,.live-info{grid-template-columns:1fr}.confirm-wrap{margin:24px auto 60px}.quick-strip{padding:14px 10px;gap:8px}.quick-strip>div{gap:7px;justify-content:flex-start;padding:0 5px}.quick-strip b{font-size:17px}.quick-strip span{font-size:9px}.live-map{min-height:320px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* =========================================================
+   LIVZOO SIGNATURE REDESIGN — shared client / business / admin / courier UI
+   Mobile-first visual layer. Presentation only: no data or workflow changes.
+   ========================================================= */
+:root{
+ --bg:#050d15;--surface:#0c1a27;--surface-raised:#102334;--surface-soft:#142b3c;
+ --line:rgba(112,164,179,.22);--line-strong:rgba(139,192,194,.36);
+ --text:#f4f8fa;--muted:#a9bac5;--muted-2:#8299a8;
+ --lime:#baff00;--lime-strong:#a7ee00;--teal:#68dfd0;
+ --radius:22px;--shadow:0 20px 55px rgba(0,0,0,.32);
+}
+html{background:#050d15}
+body{
+ background:
+  radial-gradient(ellipse at 92% 2%,rgba(72,255,0,.075),transparent 25%),
+  radial-gradient(ellipse at 5% 42%,rgba(26,113,139,.12),transparent 34%),
+  linear-gradient(180deg,#07131e 0%,#050d15 62%,#06111a 100%);
+}
+.topbar{
+ min-height:76px;padding-block:10px;border-bottom:1px solid rgba(126,185,188,.18);
+ background:rgba(5,14,22,.86);backdrop-filter:blur(18px);
+}
+.brand{gap:11px;font-size:clamp(20px,3vw,25px)}
+.mark{
+ width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#d0ff55,#8ce900);
+ color:#06121b;box-shadow:0 0 30px rgba(186,255,0,.22);font-weight:1000;
+}
+.top-actions .account,.back,.profile-link,.location-pill{
+ border-radius:999px!important;border-color:rgba(136,189,193,.25)!important;
+}
+main{isolation:isolate}
+main>section{scroll-margin-top:88px}
+.panel,.card,.task,.job,.merchant-panel,.admin-card,.metric-card,.stat-card,
+.profile-card,.auth-card,.support-card,.partner-card,.company-card,
+.request-card,.order-card,.notification-card,.parcel-feature,.parcel-panel,
+.parcel-hero,.tracking-panel,.subpanel,.login-panel,.login,.dashboard-card{
+ border:1px solid var(--line)!important;border-radius:21px!important;
+ background:linear-gradient(145deg,rgba(17,39,55,.97),rgba(8,23,35,.98))!important;
+ box-shadow:0 16px 42px rgba(0,0,0,.22);
+}
+.panel,.merchant-panel,.admin-card,.metric-card,.profile-card,.auth-card,
+.support-card,.partner-card,.company-card,.request-card,.order-card,
+.notification-card,.parcel-feature,.parcel-panel,.subpanel,.login-panel{padding:clamp(17px,3.8vw,25px)}
+h1{font-size:clamp(34px,7vw,58px);letter-spacing:-.055em;line-height:1.02}
+h2{font-size:clamp(22px,4.4vw,31px);letter-spacing:-.045em}
+h3{letter-spacing:-.025em}
+button,.primary,.secondary,.cta,.btn,.partner-cta,.merchant-link,.product-ask,
+.install-btn,.confirm-primary,.confirm-secondary{
+ min-height:46px;border-radius:14px!important;font-weight:850!important;
+}
+.primary,.cta,.btn,.partner-cta,.merchant-link,.confirm-primary,
+.product-search button,.product-ask,.install-btn{
+ background:linear-gradient(115deg,#c8ff21,#9dec00)!important;color:#07131a!important;
+ box-shadow:0 8px 26px rgba(169,239,0,.17)!important;
+}
+button:hover,.primary:hover,.cta:hover,.btn:hover{filter:brightness(1.05)}
+input,select,textarea{
+ border-radius:13px!important;background:#071521!important;
+ border-color:rgba(126,180,190,.3)!important;min-height:47px;
+}
+label{font-weight:700}
+.eyebrow{color:#70e1d3!important;font-size:10px;letter-spacing:.19em}
+.tag,.pill,.secure,.status,.live-label,.offer-count{
+ border-radius:999px!important;letter-spacing:.04em
+}
+.store-card,.store-placeholder,.store-empty,.product-card,.directory-card,
+.job,.task,.notice,.request-panel,.checkout-box,.catalogue-section{
+ border-radius:18px!important;overflow:hidden;
+}
+.store-card,.store-placeholder,.store-empty,.task,.job{
+ background:linear-gradient(150deg,#122b3c,#0a1a28)!important;
+}
+.section-head{gap:15px}
+.section-head h2{line-height:1.12}
+footer{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.mobile-nav,.search-nav{
+ background:rgba(4,13,21,.96)!important;border-top:1px solid rgba(132,193,194,.2)!important;
+ box-shadow:0 -12px 35px rgba(0,0,0,.22);backdrop-filter:blur(22px);
+}
+.mobile-nav a.active,.search-nav a.active{color:var(--lime)!important}
+.mobile-nav a.active span,.search-nav a.active span{filter:drop-shadow(0 0 8px rgba(186,255,0,.55))}
+table{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th{background:#183448}
+td{background:rgba(7,20,31,.62)}
+/* Courier dashboard gets a branded masthead without touching its mission logic. */
+body:has(#availability-panel) main:before{
+ content:"LIVZOO  •  ESPACE LIVREUR";
+ display:flex;align-items:flex-end;min-height:176px;margin:0 0 17px;padding:24px;
+ border:1px solid rgba(186,255,0,.28);border-radius:23px;
+ color:#d5ff78;font:900 11px Manrope,sans-serif;letter-spacing:.2em;
+ background:
+  radial-gradient(circle at 84% 28%,rgba(186,255,0,.22),transparent 20%),
+  radial-gradient(circle at 80% 70%,rgba(26,179,156,.22),transparent 32%),
+  linear-gradient(115deg,rgba(5,17,27,.98),rgba(12,40,49,.92) 58%,rgba(6,19,29,.98));
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 18px 42px rgba(0,0,0,.22);
+}
+body:has(#availability-panel) main{max-width:760px}
+body:has(#availability-panel) main>.panel:first-of-type,
+body:has(#availability-panel) #dashboard>.panel:first-child{
+ border-color:rgba(186,255,0,.28)!important;
+ background:linear-gradient(145deg,rgba(19,48,53,.98),rgba(8,24,34,.98))!important;
+}
+body:has(#availability-panel) .task-actions button.presence-active{
+ background:linear-gradient(115deg,#c8ff21,#9dec00)!important;color:#07131a!important;
+ border-color:#baff00!important;
+}
+body:has(#availability-panel) .task{padding:19px}
+body:has(#availability-panel) .tag{background:rgba(186,255,0,.12);color:#caff63}
+body:has(#availability-panel) #refresh{background:rgba(186,255,0,.12)!important;color:#caff63!important;border:1px solid rgba(186,255,0,.32)!important}
+@media(max-width:640px){
+ body{font-size:14px}
+ .topbar{min-height:64px}
+ .mark{width:40px;height:40px;border-radius:13px}
+ main>section{margin-bottom:13px}
+ .panel,.merchant-panel,.admin-card,.metric-card,.profile-card,.auth-card,
+ .support-card,.partner-card,.company-card,.request-card,.order-card,
+ .notification-card,.parcel-feature,.parcel-panel,.subpanel,.login-panel{border-radius:18px!important}
+ .mobile-nav,.search-nav{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+ body:has(#availability-panel) main:before{min-height:148px;padding:19px;border-radius:19px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .panel,.task,.job,.store-card,.product-card,.metric-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+ .task:hover,.job:hover,.store-card:hover,.product-card:hover{transform:translateY(-2px);border-color:rgba(186,255,0,.4)!important}
+}
