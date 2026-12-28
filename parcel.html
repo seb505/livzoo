@@ -53,4 +53,4 @@ $("parcel-form").addEventListener("submit",async e=>{e.preventDefault();if(!e.cu
 host.addEventListener("click",async e=>{const btn=e.target.closest("[data-pay]");if(!btn)return;btn.disabled=true;btn.textContent="Préparation du paiement…";try{const data=await invoke("checkout",{request_id:btn.dataset.pay});window.location.href=data.checkout_url;}catch(err){btn.disabled=false;btn.textContent="Payer et confirmer";alert(err.message);}});
 if(new URLSearchParams(location.search).has("paid"))status.textContent="Retour de Stripe reçu. Le paiement sera confirmé par notification sécurisée.";
 })();
-</script></body></html>
+</script><script src="./courier-availability-public.js?v=1"></script></body></html>
