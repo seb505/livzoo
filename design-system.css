@@ -165,3 +165,5 @@ body:has(.job) main h1{font-size:clamp(35px,8vw,52px);line-height:1.02}
 @media(max-width:640px){body:has(.job) main:before{min-height:138px;padding:18px}}
 
 /* LIVZOO visual refresh release trigger: all page cache versions synchronized. */
+
+/* LIVZOO release: all remaining customer, merchant, courier and legal pages use theme v3. */
