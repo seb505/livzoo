@@ -84,4 +84,15 @@ services-meals,services,Plats préparés et restauration,plats-restauration,all
 services-catering,services,Traiteur et plateaux,traiteur-plateaux,all
 services-optical,services,Optique,optique,all
 services-pharmacy,services,Parapharmacie,parapharmacie,all
-services-beauty,services,Instituts et beauté,instituts-beaute,all
+services-beauty,services,Instituts et beauté,instituts-beaute,all\nalcohol,,Vins bières et spiritueux,vins-bieres-spiritueux,all
+alcohol-beer,alcohol,Bières et panachés,bieres-panaches,all
+alcohol-wine-red,alcohol,Vins rouges,vins-rouges,all
+alcohol-wine-white,alcohol,Vins blancs,vins-blancs,all
+alcohol-wine-rose,alcohol,Vins rosés,vins-roses,all
+alcohol-champagne,alcohol,Champagnes et crémants,champagnes-cremants,all
+alcohol-spirits-whisky,alcohol,Whiskies,whiskies,all
+alcohol-spirits-rum,alcohol,Rhums,rhums,all
+alcohol-spirits-vodka,alcohol,Vodkas,vodkas,all
+alcohol-spirits-gin,alcohol,Gins,gins,all
+alcohol-spirits-liqueurs,alcohol,Liqueurs et digestifs,liqueurs-digestifs,all
+alcohol-aperitifs,alcohol,Apéritifs,aperitifs,all
