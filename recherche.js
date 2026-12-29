@@ -55,3 +55,7 @@ function renderCompareSummary(){
 }
 async function loadObservedPrices(){const host=$("compare-product-list");if(!host)return;try{const {data,error}=await db.from("store_price_observations").select("product_name,brand,quantity_label,unit_price_label,store_name,store_address,price_cents,source_url,source_type,observed_at,valid_until,availability_status,ean,normalized_product_key,price_confidence,estimated_min_cents,estimated_max_cents,estimate_method").or("valid_until.is.null,valid_until.gte."+new Date().toISOString().slice(0,10)).in("store_name",["Intermarché SUPER Delle","Lidl Delle"]).order("product_name").limit(150);if(error)throw error;observedPrices=data||[];renderCompare();}catch(e){host.innerHTML='<p class="empty-shop">Les prix ne sont pas disponibles pour le moment. Réessaie plus tard.</p>';console.warn("Comparateur prix",e);}}
 loadObservedPrices();
+
+// Ouvre directement une recherche lorsqu'un client arrive depuis un rayon.
+const initialProductQuery=new URLSearchParams(location.search).get("q");
+if(initialProductQuery){const field=document.getElementById("store-search");if(field){field.value=initialProductQuery;document.getElementById("search-form").requestSubmit();}}
