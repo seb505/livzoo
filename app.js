@@ -17,14 +17,18 @@ window.livzooSupabase=window.supabase.createClient(PUBLIC_SUPABASE_URL,PUBLIC_SU
 const storeList=document.getElementById("store-list");
 function escapeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 async function loadPartnerStores(){
- if(!storeList||!window.supabase){if(storeList)storeList.innerHTML='<div class="store-empty">Le catalogue est momentanément indisponible. Réessaie dans un instant.</div>';return;}
+ if(!storeList||!window.livzooSupabase){if(storeList)storeList.innerHTML='<div class="store-empty">Le répertoire local est momentanément inaccessible. Réessaie dans un instant.</div>';return;}
+ storeList.innerHTML='<div class="store-placeholder">Chargement des commerces de Delle…</div>';
  try{
-  const client=window.livzooSupabase;
-  const {data,error}=await client.from("stores").select("id,name,description,city,postal_code,accepts_orders").eq("status","active").order("name",{ascending:true}).limit(30);
+  const {data,error}=await window.livzooSupabase.rpc("livzoo_public_store_directory");
   if(error)throw error;
-  if(!data||data.length===0){storeList.innerHTML='<div class="store-empty"><strong>Le réseau de partenaires se construit.</strong><br>Aucun commerce n’a encore activé la prise de commandes. Les commerces apparaîtront ici dès leur validation. Pas de faux magasins, promis.</div>';return;}
-  storeList.innerHTML=data.map(store=>'<a class="store-card" href="./store.html?id='+encodeURIComponent(store.id)+'"><h3>'+escapeText(store.name)+'</h3><p>'+escapeText(store.description||"Commerce partenaire LIVZOO.")+'</p><div class="store-city">📍 '+escapeText([store.postal_code,store.city].filter(Boolean).join(" "))+'</div><span class="store-open">Catalogue partenaire</span></a>').join("");
- }catch(error){console.warn("Catalogue partenaires:",error);storeList.innerHTML='<div class="store-empty">Impossible de charger les commerces pour le moment. Réessaie plus tard.</div>';}
+  if(!data||!data.length){storeList.innerHTML='<div class="store-empty">Aucun commerce référencé pour le moment.</div>';return;}
+  storeList.innerHTML=data.map(store=>{
+   const kind=store.location_type==="restaurant"?"Restaurant & carte":store.location_type==="supermarket"?"Supermarché":"Commerce local";
+   const desc=store.location_type==="restaurant"?"Consulter la carte et les prix disponibles.":"Parcourir les références et les prix vérifiés.";
+   return '<a class="store-card" href="./store-catalog.html?name='+encodeURIComponent(store.name)+'"><span class="store-open">'+escapeText(kind)+'</span><h3>'+escapeText(store.name)+'</h3><p>'+escapeText(desc)+'</p><div class="store-city">📍 '+escapeText([store.address,store.postal_code,store.city].filter(Boolean).join(", "))+'</div><span class="store-open">'+(store.verification_status==="verified"?"Informations vérifiées":"Référencé · catalogue en constitution")+'</span></a>';
+  }).join("");
+ }catch(error){console.warn("Annuaire local LIVZOO:",error);storeList.innerHTML='<div class="store-empty">Impossible de charger le répertoire local. Vérifie la connexion et réessaie.</div>';}
 }
 loadPartnerStores();
 
