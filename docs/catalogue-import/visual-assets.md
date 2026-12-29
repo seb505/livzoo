@@ -38,9 +38,9 @@ Créer une identité visuelle homogène pour le catalogue LIVZOO, sans dépendre
 - `storage_path`
 - `source_name` et `source_url`, si applicable
 - `license_name`, `license_url` et `attribution_text), si applicable
-- `creator` et `created_at)
+- `creator` et `created_at`
 - `review_status` : `pending`, `approved`, `rejected`
-- `alt_text)
+- `alt_text`
 - `illustrative_disclaimer` : booléen
 
 ## Contrôle avant publication
