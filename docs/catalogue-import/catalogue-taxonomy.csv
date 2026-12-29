@@ -1,6 +1,6 @@
 category_id,parent_id,label_fr,slug,scope
 food,,Alimentation,alimentation,all
-food-fruit,food,Fruits,fuits,all
+food-fruit,food,Fruits,fruits,all
 food-vegetables,food,Légumes,legumes,all
 food-bakery,food,Pain et boulangerie,pain-boulangerie,all
 food-pastry,food,Pâtisserie et desserts,patisserie-desserts,all
