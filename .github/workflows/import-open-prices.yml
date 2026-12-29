@@ -1,0 +1,28 @@
+name: Importer les prix de référence Open Prices
+on:
+  workflow_dispatch:
+    inputs:
+      max_gtins:
+        description: "Nombre maximum de GTIN du catalogue à contrôler"
+        required: true
+        default: "1000"
+        type: string
+  schedule:
+    - cron: "17 4 * * 1"
+permissions:
+  contents: read
+jobs:
+  import-open-prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Importer les prix publics vérifiés par preuve
+        env:
+          SUPABASE_URL: ${{ secrets.LIVZOO_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LIVZOO_SUPABASE_SERVICE_ROLE_KEY }}
+          MAX_GTINS: ${{ inputs.max_gtins || '1000' }}
+        run: node scripts/catalogue/import-open-prices.mjs
