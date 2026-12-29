@@ -40,9 +40,10 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LIVZOO_SUPABASE_SERVICE_ROLE_KEY }}
           OFF_USER_AGENT: "LIVZOO-Catalogue/1.0 (https://github.com/seb505/livzoo)"
           OFF_MAX_PAGES: ${{ inputs.pages }}
+          OFF_CATEGORY: ${{ inputs.category }}
         run: |
-          if [ -n "${{ inputs.category }}" ]; then
-            node scripts/catalogue/import-open-food-facts.mjs --category="${{ inputs.category }}" --apply
+          if [ -n "$OFF_CATEGORY" ]; then
+            node scripts/catalogue/import-open-food-facts.mjs "--category=$OFF_CATEGORY" --apply
           else
             node scripts/catalogue/import-open-food-facts.mjs --apply
           fi
