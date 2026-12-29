@@ -1,0 +1,12 @@
+name,address,postal_code,city,country_code,location_type,verification_status,source,checked_at,notes
+Intermarché SUPER Delle,37 Faubourg de Belfort,90100,Delle,FR,supermarket,unverified,Local business lookup,2026-12-29,"Point de vente identifié; aucun partenariat ni assortiment validé"
+Lidl Delle,40A Faubourg de Belfort,90100,Delle,FR,supermarket,unverified,Local business lookup,2026-12-29,"Point de vente identifié; aucun partenariat ni assortiment validé"
+ALDI Delle,60 bis Faubourg de Belfort,90100,Delle,FR,supermarket,unverified,Local business lookup,2026-12-29,"Point de vente identifié; aucun partenariat ni assortiment validé"
+Bricomarché Delle,73 Faubourg de Belfort,90100,Delle,FR,diy_store,unverified,Local business lookup,2026-12-29,"Bricolage et jardin; assortiment exact à relever"
+Action Delle,4 A Rue Hubert Curien,90100,Delle,FR,discount_general_store,unverified,Local business lookup,2026-12-29,"Généraliste; arrivages variables"
+D’Elle Au Naturel,"Centre commercial de l’Allaine, Promenade Aurélie Lopez",90100,Delle,FR,organic_grocery,unverified,Local business lookup,2026-12-29,"Épicerie bio; assortiment exact à relever"
+Maral et David,7 Avenue du Général de Gaulle,90100,Delle,FR,clothing_store,unverified,Local business lookup,2026-12-29,"Prêt-à-porter; tailles et références à relever"
+Des Racines et des Fleurs,20 Grande Rue,90100,Delle,FR,florist,unverified,Local business lookup,2026-12-29,"Fleuriste; compositions et prix à vérifier"
+Pharmacie des Cariatides,20 Faubourg d’Alsace,90100,Delle,FR,pharmacy,unverified,Local business lookup,2026-12-29,"Référencement limité à la parapharmacie autorisée; pas de médicaments dans le catalogue"
+Les Halles Nature (Les Jardins de Delle),68 Faubourg de Belfort,90100,Delle,FR,organic_grocery,unverified,Local business lookup,2026-12-29,"Nom commercial et exploitant à confirmer"
+DESTOCK’LAND Delle,Rue des Chauffours,90100,Delle,FR,discount_store,unverified,Local business lookup,2026-12-29,"Arrivages variables; références et stock à confirmer"
