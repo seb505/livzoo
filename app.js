@@ -209,7 +209,7 @@ if(productGrid){
     const img=escapeText(p.image_front_url);
     const store="Commerce à confirmer";
     const href="./request.html?item="+encodeURIComponent(p.product_name)+(p.brands?"&details="+encodeURIComponent(p.brands):"");
-    return '<article class="product-card"><img loading="lazy" src="'+img+'" alt="'+name+'" onerror="this.style.display=\'none\'"><div class="product-card-body"><span class="product-brand">'+(brand||"Produit référencé")+'</span><h3>'+name+'</h3><p>'+qty+'</p><div class="product-price">Prix magasin à confirmer</div><small class="product-store">'+store+(code?" · EAN "+code:"")+'</small><a class="product-ask" href="'+href+'">Demander ce produit ↗</a></div></article>';
+    return '<article class="product-card"><img loading="lazy" src="'+img+'" alt="'+name+'" onerror="this.style.display=\'none\'"><div class="product-card-body"><span class="product-brand">'+(brand||"Produit référencé")+'</span><h3>'+name+'</h3><p>'+qty+'</p><div class="product-price">Prix magasin à confirmer</div><small class="product-store">'+store+(code?" · EAN "+code:"")+'</small><button type="button" class="product-ask" data-cart-add data-product-name="'+name+'" data-product-brand="'+brand+'" data-product-quantity="'+qty+'" data-product-image="'+img+'" data-gtin="'+code+'">＋ Ajouter au panier</button></div></article>';
    }).join("");
   }catch(error){productStatus.textContent="Le catalogue public ne répond pas pour le moment. Tu peux toujours faire une demande d’achat.";productGrid.innerHTML='<a class="catalog-fallback" href="./request.html">Faire une demande d’achat ↗</a>';}
  }
