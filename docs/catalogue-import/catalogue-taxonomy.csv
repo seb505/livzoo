@@ -1,0 +1,87 @@
+category_id,parent_id,label_fr,slug,scope
+food,,Alimentation,alimentation,all
+food-fruit,food,Fruits,fuits,all
+food-vegetables,food,Légumes,legumes,all
+food-bakery,food,Pain et boulangerie,pain-boulangerie,all
+food-pastry,food,Pâtisserie et desserts,patisserie-desserts,all
+food-meat,food,Viandes,viandes,all
+food-poultry,food,Volailles,volailles,all
+food-fish,food,Poissons et fruits de mer,poissons-fruits-de-mer,all
+food-deli,food,Charcuterie et traiteur,charcuterie-traiteur,all
+food-dairy,food,Lait et produits laitiers,lait-produits-laitiers,all
+food-eggs,food,Oeufs,oeufs,all
+food-cheese,food,Fromages,fromages,all
+food-frozen,food,Surgelés,surgeles,all
+food-canned,food,Conserves et bocaux,conserves-bocaux,all
+food-pasta-rice,food,Pâtes riz et féculents,pates-riz-feculents,all
+food-flour-sugar,food,Farines sucres et aides culinaires,farines-sucres,all
+food-sauces,food,Sauces condiments et épices,sauces-condiments-epices,all
+food-snacks,food,Apéritifs et snacks,aperitifs-snacks,all
+food-breakfast,food,Petit-déjeuner,cereales-petit-dejeuner,all
+food-baby,food,Alimentation bébé,alimentation-bebe,all
+drinks,,Boissons,boissons,all
+drinks-water,drinks,Eaux,eaux,all
+drinks-soda,drinks,Sodas et boissons gazeuses,sodas,all
+drinks-juice,drinks,Jus et nectars,jus-nectars,all
+drinks-coffee,drinks,Café,cafe,all
+drinks-tea,drinks,Thé et infusions,the-infusions,all
+drinks-energy,drinks,Boissons énergisantes,boissons-energisantes,all
+drinks-other,drinks,Autres boissons,autres-boissons,all
+hygiene,,Hygiène et beauté,hygiene-beaute,all
+hygiene-body,hygiene,Corps et douche,corps-douche,all
+hygiene-hair,hygiene,Cheveux,cheveux,all
+hygiene-oral,hygiene,Hygiène bucco-dentaire,hygiene-bucco-dentaire,all
+hygiene-face,hygiene,Visage et soins,visage-soins,all
+hygiene-shaving,hygiene,Rasage,rasage,all
+hygiene-feminine,hygiene,Hygiène féminine,hygiene-feminine,all
+hygiene-baby,hygiene,Soins bébé,soins-bebe,all
+cleaning,,Entretien et nettoyage,entretien-nettoyage,all
+cleaning-laundry,cleaning,Lavage du linge,lessive-linge,all
+cleaning-dishes,cleaning,Vaisselle,vaisselle,all
+cleaning-surfaces,cleaning,Nettoyants surfaces,nettoyants-surfaces,all
+cleaning-tools,cleaning,Accessoires ménagers,accessoires-menagers,all
+pets,,Animaux,animaux,all
+pets-dog,pets,Chiens,chiens,all
+pets-cat,pets,Chats,chats,all
+pets-small,pets,Petits animaux,petits-animaux,all
+pets-food,pets,Alimentation animale,alimentation-animale,all
+home,,Maison et quotidien,maison-quotidien,all
+home-kitchen,home,Cuisine et ustensiles,cuisine-ustensiles,all
+home-storage,home,Rangement,rangement,all
+home-decor,home,Décoration,decoration,all
+home-bedding,home,Linge de maison,linge-maison,all
+home-lighting,home,Éclairage,eclairage,all
+home-appliances,home,Petit électroménager,petit-electromenager,all
+diy,,Bricolage et jardin,bricolage-jardin,all
+diy-tools,diy,Outillage,outillage,all
+diy-hardware,diy,Quincaillerie,quincaillerie,all
+diy-paint,diy,Peinture et droguerie,peinture-droguerie,all
+diy-garden,diy,Jardin et extérieur,jardin-exterieur,all
+diy-plants,diy,Plantes et terreaux,plantes-terreaux,all
+fashion,,Mode et accessoires,mode-accessoires,all
+fashion-women,fashion,Vêtements femme,vetements-femme,all
+fashion-men,fashion,Vêtements homme,vetements-homme,all
+fashion-kids,fashion,Vêtements enfant,vetements-enfant,all
+fashion-shoes,fashion,Chaussures,chaussures,all
+fashion-bags,fashion,Sacs et maroquinerie,sacs-maroquinerie,all
+fashion-accessories,fashion,Accessoires et bijoux,accessoires-bijoux,all
+baby,,Bébé et enfant,bebe-enfant,all
+baby-diapers,baby,Couches et change,couches-change,all
+baby-feeding,baby,Repas et biberons,repas-biberons,all
+baby-toys,baby,Jouets enfant,jouets-enfant,all
+flowers,,Fleurs et cadeaux,fleurs-cadeaux,all
+flowers-bouquets,flowers,Bouquets,bouquets,all
+flowers-plants,flowers,Plantes et compositions,plantes-compositions,all
+flowers-gifts,flowers,Cadeaux et occasions,cadeaux-occasions,all
+leisure,,Loisirs et culture,loisirs-culture,all
+leisure-toys,leisure,Jouets et jeux,jouets-jeux,all
+leisure-books,leisure,Livres et papeterie,livres-papeterie,all
+leisure-sports,leisure,Sport et plein air,sport-plein-air,all
+leisure-auto,leisure,Auto et moto,auto-moto,all
+leisure-electronics,leisure,Électronique et accessoires,electronique-accessoires,all
+services,,Commerces et services,commerces-services,all
+services-meals,services,Plats préparés et restauration,plats-restauration,all
+services-catering,services,Traiteur et plateaux,traiteur-plateaux,all
+services-optical,services,Optique,optique,all
+services-pharmacy,services,Parapharmacie,parapharmacie,all
+services-beauty,services,Instituts et beauté,instituts-beaute,all
