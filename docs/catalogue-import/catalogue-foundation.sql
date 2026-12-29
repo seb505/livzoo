@@ -93,3 +93,25 @@ revoke all on public.catalog_products from anon, authenticated, public;
 revoke all on public.catalog_product_sources from anon, authenticated, public;
 revoke all on public.catalog_retail_locations from anon, authenticated, public;
 revoke all on public.catalog_offers from anon, authenticated, public;
+
+-- General-purpose browse taxonomy.
+create table if not exists public.catalog_categories (
+  category_id text primary key,
+  parent_id text references public.catalog_categories(category_id),
+  label_fr text not null,
+  slug text not null unique,
+  scope text not null default 'all',
+  is_active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table public.catalog_categories enable row level security;
+revoke all on public.catalog_categories from anon, authenticated, public;
+
+-- Additional import metadata and idempotent source identity.
+alter table public.catalog_products add column if not exists quantity_label text;
+drop index if exists public.catalog_products_gtin_dataset_uidx;
+create unique index if not exists catalog_products_gtin_dataset_uidx
+  on public.catalog_products(dataset_key, gtin);
+create unique index if not exists catalog_product_sources_source_identity_uidx
+  on public.catalog_product_sources(catalog_product_id, source_name, source_record_id);
