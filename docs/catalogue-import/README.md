@@ -2,6 +2,19 @@
 
 Périmètre validé : **Delle (90100) et communes voisines**. Catégories : généraliste (alimentation, restaurants, boulangeries, boucheries, fleurs, mode, optique, maison, beauté, bricolage et autres commerces).
 
+## État technique après création du socle catalogue
+
+Le projet Supabase dispose maintenant de quatre tables privées de préparation :
+
+- `catalog_products` : identité produit, GTIN, marque, format, catégorie et statut de validation.
+- `catalog_product_sources` : provenance, identifiant source, licence, attribution et enregistrement brut.
+- `catalog_retail_locations` : points de vente physiques, sans les transformer en boutiques partenaires.
+- `catalog_offers` : prix localisés, type de prix, dates de validité, preuve, statut de stock et date de vérification.
+
+Les quatre tables ont RLS activé, aucune policy client et aucun privilège accordé à `anon` ou `authenticated`. Elles restent donc invisibles depuis l'application mobile jusqu'à la création d'un parcours d'administration et de lecture contrôlé. Aucune ligne produit, aucun prix et aucun stock n'ont été ajoutés.
+
+Le SQL de référence est dans `catalogue-foundation.sql`. La taxonomie généraliste est dans `catalogue-taxonomy.csv` (familles alimentaires, boissons, hygiène, entretien, animaux, maison, bricolage, mode, bébé, fleurs, loisirs et services).
+
 ## État technique constaté avant import
 
 Projet Supabase : `fgiblwnwmrhjvepbqedn`.
