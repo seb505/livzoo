@@ -76,3 +76,19 @@ Les données issues d'Open Food Facts/Open Prices doivent rester séparables et 
 - `products-template.csv` : modèle de ligne produit.
 - `menus-template.csv` : modèle de ligne carte/menu.
 - Les modèles sont volontairement vides : aucune donnée commerciale n'est inventée.
+
+## Import automatisé Open Food Facts
+
+L'importeur utilise l'API de recherche v2 (la lecture produit reste disponible en v3, mais la recherche structurée est encore documentée en v2). Il limite chaque lot à 5 pages par catégorie, 100 références par page et espace les appels pour respecter les limites API.
+
+Pour activer l'import depuis GitHub Actions, configurer dans les secrets du dépôt :
+- `LIVZOO_SUPABASE_URL`
+- `LIVZOO_SUPABASE_SERVICE_ROLE_KEY`
+
+Puis lancer l'action **Importer le catalogue alimentaire LIVZOO**. Les lignes arrivent uniquement dans `catalog_products` et `catalog_product_sources`, avec le statut `needs_review`. Rien n'est publié dans `public.products`. Les données Open Food Facts restent identifiées sous `openfoodfacts_odbl`, avec attribution et obligation de partage à l'identique. Les images gardent une licence séparée et exigent une revue individuelle de l'attribution avant publication.
+
+Le mode aperçu local n'écrit rien :
+`node scripts/catalogue/import-open-food-facts.mjs`
+
+Le mode import nécessite les variables d'environnement Supabase et l'option explicite :
+`node scripts/catalogue/import-open-food-facts.mjs --apply`
