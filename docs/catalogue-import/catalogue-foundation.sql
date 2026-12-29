@@ -1,6 +1,5 @@
 -- LIVZOO catalogue foundation
--- Separate global product identity, source provenance, physical retail locations and observed offers.
--- No public client access is granted by this migration. This is a private staging foundation.
+-- Private staging only: no public client access is granted by this migration.
 
 create table if not exists public.catalog_products (
   id uuid primary key default gen_random_uuid(),
@@ -23,32 +22,26 @@ create table if not exists public.catalog_products (
   constraint catalog_products_gtin_format check (gtin is null or gtin ~ '^[0-9]{8,14}$'),
   constraint catalog_products_quantity_positive check (net_quantity is null or net_quantity > 0)
 );
-
 create unique index if not exists catalog_products_gtin_dataset_uidx
-  on public.catalog_products (dataset_key, gtin)
-  where gtin is not null;
-create index if not exists catalog_products_name_trgm_idx
-  on public.catalog_products using gin (canonical_name gin_trgm_ops);
+  on public.catalog_products (dataset_key, gtin) where gtin is not null;
+create index if not exists catalog_products_name_idx
+  on public.catalog_products (lower(canonical_name));
 
 create table if not exists public.catalog_product_sources (
   id uuid primary key default gen_random_uuid(),
   catalog_product_id uuid not null references public.catalog_products(id) on delete cascade,
   source_name text not null,
-  source_type text not null,
+  source_type text not null check (source_type in ('open_database','manufacturer','retailer_authorized','manual','other')),
   source_record_id text,
   source_url text,
   dataset_license text,
   attribution_text text,
   source_checked_at timestamptz,
   raw_record jsonb,
-  created_at timestamptz not null default now(),
-  constraint catalog_product_sources_type_check
-    check (source_type in ('open_database','manufacturer','retailer_authorized','manual','other'))
+  created_at timestamptz not null default now()
 );
-create index if not exists catalog_product_sources_product_idx
-  on public.catalog_product_sources(catalog_product_id);
-create index if not exists catalog_product_sources_source_record_idx
-  on public.catalog_product_sources(source_name, source_record_id);
+create index if not exists catalog_product_sources_product_idx on public.catalog_product_sources(catalog_product_id);
+create index if not exists catalog_product_sources_source_record_idx on public.catalog_product_sources(source_name, source_record_id);
 
 create table if not exists public.catalog_retail_locations (
   id uuid primary key default gen_random_uuid(),
@@ -64,8 +57,7 @@ create table if not exists public.catalog_retail_locations (
   checked_at timestamptz,
   created_at timestamptz not null default now()
 );
-create index if not exists catalog_retail_locations_city_idx
-  on public.catalog_retail_locations(city, postal_code);
+create index if not exists catalog_retail_locations_city_idx on public.catalog_retail_locations(city, postal_code);
 
 create table if not exists public.catalog_offers (
   id uuid primary key default gen_random_uuid(),
@@ -73,8 +65,7 @@ create table if not exists public.catalog_offers (
   retail_location_id uuid not null references public.catalog_retail_locations(id) on delete restrict,
   price_cents integer not null check (price_cents >= 0),
   currency char(3) not null default 'EUR',
-  price_type text not null
-    check (price_type in ('in_store','drive','online','promotion','observed')),
+  price_type text not null check (price_type in ('in_store','drive','online','promotion','observed')),
   valid_from timestamptz,
   valid_until timestamptz,
   price_checked_at timestamptz not null,
@@ -88,13 +79,10 @@ create table if not exists public.catalog_offers (
   review_status text not null default 'needs_review'
     check (review_status in ('needs_review','verified','expired','rejected')),
   created_at timestamptz not null default now(),
-  constraint catalog_offers_validity_check
-    check (valid_until is null or valid_from is null or valid_until >= valid_from)
+  constraint catalog_offers_validity_check check (valid_until is null or valid_from is null or valid_until >= valid_from)
 );
-create index if not exists catalog_offers_product_location_idx
-  on public.catalog_offers(catalog_product_id, retail_location_id);
-create index if not exists catalog_offers_freshness_idx
-  on public.catalog_offers(review_status, price_checked_at desc);
+create index if not exists catalog_offers_product_location_idx on public.catalog_offers(catalog_product_id, retail_location_id);
+create index if not exists catalog_offers_freshness_idx on public.catalog_offers(review_status, price_checked_at desc);
 
 alter table public.catalog_products enable row level security;
 alter table public.catalog_product_sources enable row level security;
