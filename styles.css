@@ -191,3 +191,17 @@ footer{border-top:1px solid #ffffff17;padding:25px 0 30px}.footer-main,.footer-b
  .home-discovery-card b{font-size:10px}
  .home-discovery-card small{font-size:8px}
 }
+
+
+/* Mobile food hero: keep copy readable while making the food photo vivid */
+@media(max-width:650px){
+ .livzoo-food-promo .promo-photo img{
+  filter:brightness(1.32) saturate(1.18) contrast(1.04);
+  object-position:62% center;
+ }
+ .livzoo-food-promo .promo-photo:after{
+  background:linear-gradient(90deg,#06131df2 0%,#06131dbd 38%,#06131d45 68%,#06131d12 100%),linear-gradient(0deg,#06131d58,transparent 48%);
+ }
+ .livzoo-food-promo .promo-copy{ text-shadow:0 2px 14px #06131d70 }
+ .livzoo-food-promo .promo-copy p{ text-shadow:0 2px 9px #06131d }
+}
