@@ -1,0 +1,21 @@
+store_source_id,source_record_id,gtin,sku,product_name,brand,description_originale,category,net_quantity,unit,price_eur,price_type,price_valid_from,price_valid_until,price_checked_at,stock_status,photo_url,image_license,image_attribution,source_url,reuse_permission_reference,review_status,asset_type,image_prompt,illustrative_disclaimer
+,,,,Lait demi-écrémé,,,Produits laitiers,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Bouteille générique de lait demi-écrémé, sans marque ni texte, photographie studio sur fond clair",true
+,,,,Beurre doux,,,Produits laitiers,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Motte de beurre doux générique sur petite assiette blanche, sans emballage ni marque, photo studio",true
+,,,,Œufs plein air,,,Œufs,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Six œufs bruns dans une boîte neutre sans texte ni logo, photographie studio",true
+,,,,Yaourt nature,,,Produits laitiers,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Pot générique de yaourt nature blanc sans étiquette ni marque, photographie studio",true
+,,,,Emmental râpé,,,Fromages,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Petit tas d'emmental râpé dans un bol blanc, photographie culinaire studio",true
+,,,,Pâtes spaghetti,,,Épicerie salée,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Nid de spaghetti secs avec quelques brins, sans emballage ni marque, photographie studio",true
+,,,,Riz long grain,,,Épicerie salée,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Riz long grain cru dans un petit bol blanc, photographie studio",true
+,,,,Farine de blé,,,Épicerie sucrée,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Petit monticule de farine blanche et cuillère en bois, sans emballage, photo studio",true
+,,,,Sucre en poudre,,,Épicerie sucrée,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Sucre blanc en poudre dans un bol en céramique, photographie studio",true
+,,,,Café moulu,,,Boissons chaudes,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Grains de café et petite portion de café moulu dans un bol, sans marque, photo studio",true
+,,,,Céréales nature,,,Petit-déjeuner,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Flocons de céréales nature dans un bol avec quelques flocons visibles, sans emballage, photo studio",true
+,,,,Eau minérale,,,Boissons,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Verre d'eau limpide et carafe transparente sans marque, photographie studio",true
+,,,,Jus d'orange,,,Boissons,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Verre de jus d'orange avec une orange coupée, sans bouteille ni marque, photo studio",true
+,,,,Pommes,,,Fruits et légumes,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Trois pommes rouges et vertes entières, photographie studio sur fond clair",true
+,,,,Bananes,,,Fruits et légumes,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Petit régime de bananes jaunes mûres, photographie studio sur fond clair",true
+,,,,Tomates,,,Fruits et légumes,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Trois tomates rouges fraîches avec feuilles vertes, photographie studio",true
+,,,,Pommes de terre,,,Fruits et légumes,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Quelques pommes de terre non lavées et une pomme de terre coupée, photographie studio",true
+,,,,Blanc de poulet,,,Viandes,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Filet de poulet cru présenté sur assiette blanche, photographie alimentaire neutre, sans emballage",true
+,,,,Jambon blanc,,,Charcuterie,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Deux tranches de jambon blanc sur assiette blanche, photographie studio",true
+,,,,Pain de campagne,,,Boulangerie,,,,,,,,unknown,,,,"",,draft,generated_illustration,"Petit pain de campagne rustique entier et tranche coupée, photographie studio",true
