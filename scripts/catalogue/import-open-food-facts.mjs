@@ -27,7 +27,7 @@ const DEFAULT_CATEGORIES = [
 ];
 const categories = onlyCategory ? [onlyCategory] : DEFAULT_CATEGORIES;
 const PAGE_SIZE = Math.min(100, Math.max(1, Number(process.env.OFF_PAGE_SIZE || 100)));
-const MAX_PAGES = Math.max(1, Number(process.env.OFF_MAX_PAGES || 1));
+const MAX_PAGES = Math.min(5, Math.max(1, Number(process.env.OFF_MAX_PAGES || 1)));
 const DELAY_MS = Math.max(6000, Number(process.env.OFF_DELAY_MS || 6500));
 const OFF_USER_AGENT = process.env.OFF_USER_AGENT || "LIVZOO-Catalogue/1.0 (https://github.com/seb505/livzoo)";
 const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/$/, "");
