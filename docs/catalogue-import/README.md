@@ -13,7 +13,9 @@ Le projet Supabase dispose maintenant de quatre tables privées de préparation 
 
 Les quatre tables ont RLS activé, aucune policy client et aucun privilège accordé à `anon` ou `authenticated`. Elles restent donc invisibles depuis l'application mobile jusqu'à la création d'un parcours d'administration et de lecture contrôlé. Aucune ligne produit, aucun prix et aucun stock n'ont été ajoutés.
 
-Le SQL de référence est dans `catalogue-foundation.sql`. La taxonomie généraliste est dans `catalogue-taxonomy.csv` (familles alimentaires, boissons, hygiène, entretien, animaux, maison, bricolage, mode, bébé, fleurs, loisirs et services).
+Le SQL de référence est dans `catalogue-foundation.sql`. La taxonomie généraliste est dans `catalogue-taxonomy.csv` (86 catégories et sous-catégories : familles alimentaires, boissons, hygiène, entretien, animaux, maison, bricolage, mode, bébé, fleurs, loisirs et services). Supabase contient les 86 entrées dans `catalog_categories`.
+
+Onze points de vente de Delle ont été préchargés dans `catalog_retail_locations` comme pistes non vérifiées : Intermarché, Lidl, ALDI, Bricomarché, Action, D’Elle Au Naturel, Maral et David, Des Racines et des Fleurs, Pharmacie des Cariatides, Les Halles Nature et DESTOCK’LAND. Ce référencement ne crée aucun partenariat et ne confirme aucun assortiment.
 
 ## État technique constaté avant import
 
