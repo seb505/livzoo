@@ -85,6 +85,33 @@ async function offSearch(category, page) {
   return [];
 }
 
+function classifyCategory(tags) {
+  const path = (Array.isArray(tags) ? tags : []).join(" ").toLowerCase();
+  if (path.includes("en:waters")) return "drinks-water";
+  if (path.includes("en:soft-drinks") || path.includes("en:sodas")) return "drinks-soda";
+  if (path.includes("en:juices") || path.includes("en:nectars")) return "drinks-juice";
+  if (path.includes("en:coffee")) return "drinks-coffee";
+  if (path.includes("en:teas") || path.includes("en:infusions")) return "drinks-tea";
+  if (path.includes("en:energy-drinks")) return "drinks-energy";
+  if (path.includes("en:beverages") || path.includes("en:drinks")) return "drinks";
+  if (path.includes("en:cheeses") || path.includes("en:cheese")) return "food-cheese";
+  if (path.includes("en:dairies") || path.includes("en:milk") || path.includes("en:yogurts")) return "food-dairy";
+  if (path.includes("en:breakfasts") || path.includes("en:breakfast-cereals")) return "food-breakfast";
+  if (path.includes("en:frozen-foods") || path.includes("en:frozen-")) return "food-frozen";
+  if (path.includes("en:canned-foods") || path.includes("en:canned-")) return "food-canned";
+  if (path.includes("en:pasta") || path.includes("en:rice")) return "food-pasta-rice";
+  if (path.includes("en:chocolates") || path.includes("en:sweet-snacks") || path.includes("en:snacks")) return "food-snacks";
+  if (path.includes("en:fruits")) return "food-fruit";
+  if (path.includes("en:vegetables")) return "food-vegetables";
+  if (path.includes("en:meats") || path.includes("en:meat")) return "food-meat";
+  if (path.includes("en:poultry")) return "food-poultry";
+  if (path.includes("en:seafood") || path.includes("en:fish")) return "food-fish";
+  if (path.includes("en:eggs")) return "food-eggs";
+  if (path.includes("en:bread") || path.includes("en:bakery")) return "food-bakery";
+  if (path.includes("en:desserts") || path.includes("en:pastries")) return "food-pastry";
+  return "food";
+}
+
 function mapProduct(p) {
   const gtin = String(p.code || "").trim();
   const name = asText(p.product_name);
@@ -97,7 +124,7 @@ function mapProduct(p) {
     canonical_name: name,
     brand: asText(p.brands),
     quantity_label: asText(p.quantity),
-    category_path: cats.join(" > ") || null,
+    category_path: cats.join(" > ") || null,\n    category_id: classifyCategory(cats),
     image_url: image,
     image_license: image ? "CC BY-SA (Open Food Facts image licence; verify version and attribution)" : null,
     image_attribution: image ? (photographers || "Open Food Facts contributors; image attribution to be reviewed") : null,
