@@ -13,7 +13,7 @@ window.addEventListener("appinstalled",()=>{installButton.hidden=true;notify("LI
 if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>registration.update()).catch(error=>console.warn("Service worker indisponible",error)));}
 const PUBLIC_SUPABASE_URL="https://fgiblwnwmrhjvepbqedn.supabase.co";
 const PUBLIC_SUPABASE_KEY="sb_publishable_3Nu27oj6WnLG1CNsBLKiUg_jv6gePt-";
-window.livzooSupabase=window.supabase.createClient(PUBLIC_SUPABASE_URL,PUBLIC_SUPABASE_KEY);
+window.livzooSupabase=window.supabase?.createClient?window.supabase.createClient(PUBLIC_SUPABASE_URL,PUBLIC_SUPABASE_KEY):null;
 const storeList=document.getElementById("store-list");
 function escapeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 async function loadPartnerStores(){
@@ -35,7 +35,7 @@ loadPartnerStores();
 async function loadCommunityCount(){
  const count=document.getElementById("community-member-count");
  const label=document.getElementById("community-member-label");
- if(!count||!window.supabase)return;
+ if(!count||!window.livzooSupabase)return;
  try{
   const client=window.livzooSupabase;
   const {data,error}=await client.rpc("livzoo_public_member_count");
