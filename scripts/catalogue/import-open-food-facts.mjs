@@ -54,12 +54,35 @@ async function offSearch(category, page) {
   url.searchParams.set("page_size", String(PAGE_SIZE));
   url.searchParams.set("page", String(page));
   url.searchParams.set("json", "1");
-  const response = await fetch(url, {
-    headers: { "User-Agent": OFF_USER_AGENT, "Accept": "application/json" }
-  });
-  if (!response.ok) throw new Error(`Open Food Facts ${response.status} for ${category} page ${page}`);
-  const body = await response.json();
-  return Array.isArray(body.products) ? body.products : [];
+
+  // OFF can return transient 503/429 responses. Retry with bounded backoff
+  // instead of silently abandoning the category on the first temporary error.
+  const maxAttempts = 4;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { "User-Agent": OFF_USER_AGENT, "Accept": "application/json" }
+      });
+      if (response.ok) {
+        const body = await response.json();
+        return Array.isArray(body.products) ? body.products : [];
+      }
+      const retryable = response.status === 429 || response.status >= 500;
+      if (!retryable || attempt === maxAttempts) {
+        throw new Error(`Open Food Facts ${response.status} for ${category} page ${page}`);
+      }
+      const retryAfter = Number(response.headers.get("retry-after") || 0) * 1000;
+      const backoff = Math.max(retryAfter, DELAY_MS * attempt * 2);
+      console.warn(`[${category}] Open Food Facts ${response.status}; retry ${attempt + 1}/${maxAttempts} in ${Math.ceil(backoff / 1000)}s.`);
+      await sleep(backoff);
+    } catch (error) {
+      if (attempt === maxAttempts || String(error.message).startsWith("Open Food Facts ")) throw error;
+      const backoff = DELAY_MS * attempt * 2;
+      console.warn(`[${category}] temporary network error; retry ${attempt + 1}/${maxAttempts} in ${Math.ceil(backoff / 1000)}s.`);
+      await sleep(backoff);
+    }
+  }
+  return [];
 }
 
 function mapProduct(p) {
