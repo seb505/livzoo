@@ -92,3 +92,9 @@ Le mode aperçu local n'écrit rien :
 
 Le mode import nécessite les variables d'environnement Supabase et l'option explicite :
 `node scripts/catalogue/import-open-food-facts.mjs --apply`
+
+## Classement en rayons LIVZOO
+
+Les produits du staging possèdent désormais un `category_id` relié à `catalog_categories`. Le classement initial des 794 produits Open Food Facts a été appliqué en base et vérifié : aucun produit sans catégorie et aucun lien invalide. L'importeur renseigne également `category_id` pour les prochains imports. La taxonomie comporte des rayons et sous-rayons (alimentation, boissons, hygiène, entretien, animaux, maison, bricolage, mode, bébé, fleurs, loisirs et services).
+
+Important : ce classement est une préparation du catalogue privé. Il ne rend pas les produits visibles ou commandables dans l'application. Les fiches restent `needs_review`; les prix et stocks locaux ne sont pas renseignés. L'affichage client doit utiliser une lecture publique contrôlée des catégories et ne proposer à la commande que les références validées et disponibles.
