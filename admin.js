@@ -26,10 +26,30 @@ async function verifySession(){
    showLogin("Connexion réussie, mais les droits administrateur ne sont pas confirmés. Déconnecte-toi puis reconnecte-toi. Si le message persiste, contacte le support LIVZOO.");
    return;
   }
-  showDashboard();await loadDashboard();await loadCompanyLedger();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();await loadFeatureSuggestions();startOrderNotifications();
+  showDashboard();await loadDashboard();await loadCompanyLedger();await loadCourierApplications();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();await loadFeatureSuggestions();startOrderNotifications();
  }catch(err){showLogin(err?.message||"Impossible de vérifier la session. Réessaie.");}
 }
 
+async function loadCourierApplications(){
+ const host=$("courier-applications-list");if(!host)return;
+ host.innerHTML='<p class="muted">Chargement des candidatures livreur…</p>';
+ const {data,error}=await db.from("courier_applications").select("user_id,siret,legal_name,status,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error){host.innerHTML='<p class="error">Candidatures indisponibles : '+escapeHtml(error.message)+'</p>';return;}
+ if(!data?.length){host.innerHTML='<p class="muted">Aucune candidature livreur pour le moment.</p>';return;}
+ host.innerHTML=data.map(item=>'<article class="store"><div><b>'+escapeHtml(item.legal_name)+'</b><small>SIRET : '+escapeHtml(item.siret)+'</small><small>Compte : '+escapeHtml(item.user_id)+'</small><small>Reçue le '+new Date(item.created_at).toLocaleString("fr-FR")+' · '+escapeHtml(item.status)+'</small></div>'+(item.status==="pending"?'<div class="purchase-actions"><button type="button" class="courier-review-approve" data-user-id="'+escapeHtml(item.user_id)+'">Valider le SIRET et activer le rôle</button><button type="button" class="courier-review-reject" data-user-id="'+escapeHtml(item.user_id)+'">Refuser</button></div>':'')+'</article>').join("");
+}
+$("courier-applications-refresh")?.addEventListener("click",loadCourierApplications);
+$("courier-applications-list")?.addEventListener("click",async event=>{
+ const button=event.target.closest(".courier-review-approve,.courier-review-reject");if(!button)return;
+ const decision=button.classList.contains("courier-review-approve")?"approve":"reject";
+ const promptText=decision==="approve"?"Confirmer que le SIRET et l’activité ont été vérifiés ? Le rôle livreur sera activé.":"Confirmer le refus de cette candidature ?";
+ if(!confirm(promptText))return;
+ button.disabled=true;button.textContent="Traitement…";
+ const {data,error}=await db.functions.invoke("review-courier-application",{body:{user_id:button.dataset.userId,decision}});
+ if(error||!data?.ok){button.disabled=false;button.textContent=decision==="approve"?"Réessayer la validation":"Réessayer le refus";$("data-error").textContent=data?.error||error?.message||"Traitement impossible.";return;}
+ $("data-error").textContent=decision==="approve"?"Candidature validée. Le livreur devra se reconnecter pour accéder aux missions.":"Candidature refusée.";
+ await loadCourierApplications();
+});
 async function loadPurchaseRequests(){
  const host=$("purchase-requests");if(!host)return;
  host.innerHTML='<p class="muted">Chargement des demandes…</p>';
