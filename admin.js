@@ -26,7 +26,7 @@ async function verifySession(){
    showLogin("Connexion réussie, mais les droits administrateur ne sont pas confirmés. Déconnecte-toi puis reconnecte-toi. Si le message persiste, contacte le support LIVZOO.");
    return;
   }
-  showDashboard();await loadDashboard();await loadCompanyLedger();await loadCourierApplications();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();await loadFeatureSuggestions();startOrderNotifications();
+  showDashboard();await refreshCatalogueImportCount();await loadDashboard();await loadCompanyLedger();await loadCourierApplications();await loadDispatch();await loadPurchaseRequests();await loadPaymentStatus();await loadFeatureSuggestions();startOrderNotifications();
  }catch(err){showLogin(err?.message||"Impossible de vérifier la session. Réessaie.");}
 }
 
@@ -322,24 +322,35 @@ $("company-ledger-refresh")?.addEventListener("click",loadCompanyLedger);
 async function importCatalogueToTarget(){
  const button=$("catalogue-import-start"),status=$("catalogue-import-status"),count=$("catalogue-import-count");
  if(!button||button.disabled)return;
- if(!confirm("Lancer l’import des produits français Open Food Facts jusqu’à atteindre 10 000 références ? Les prix non vérifiés resteront vides."))return;
+ const target=20000,progressKey="livzoo_catalogue_import_next_page_v2";
+ if(!confirm("Lancer ou reprendre l’import Open Food Facts jusqu’à 20 000 références ? Les prix de vente LIVZOO ne seront pas inventés ni activés automatiquement."))return;
  button.disabled=true;button.textContent="Import en cours…";
- let page=1,total=794,rounds=0;
+ let page=Math.max(1,Number(localStorage.getItem(progressKey))||1),total=0,rounds=0;
  try{
-  while(total<10000&&rounds<30){
+  const initial=await db.from("catalog_products").select("id",{count:"exact",head:true}).eq("dataset_key","openfoodfacts_odbl");
+  if(initial.error)throw new Error("Comptage du catalogue impossible : "+initial.error.message);
+  total=Number(initial.count)||0;
+  count.textContent=total.toLocaleString("fr-FR")+" / "+target.toLocaleString("fr-FR");
+  while(total<target&&rounds<30){
    status.textContent="Import des pages "+page+" à "+(page+9)+"…";
    const {data,error}=await db.functions.invoke("import-catalogue-products",{body:{start_page:page,pages:10}});
    if(error)throw new Error(error.message||"Erreur d’import");
-   if(!data?.ok&&data?.errors?.length)throw new Error(data.errors.join(" · "));
-   total=Number(data.total_catalogue_products)||total;
-   count.textContent=total.toLocaleString("fr-FR")+" / 10 000";
-   status.textContent=data.records_fetched+" fiches parcourues, "+data.upserted_rows+" références ajoutées ou vérifiées. Total : "+total.toLocaleString("fr-FR")+".";
-   if(data.records_fetched===0)break;
-   page+=10;rounds++;
+   if(data?.errors?.length)throw new Error(data.errors.join(" · "));
+   total=Number(data?.total_catalogue_products)||total;
+   count.textContent=total.toLocaleString("fr-FR")+" / "+target.toLocaleString("fr-FR");
+   status.textContent=(Number(data.records_fetched)||0).toLocaleString("fr-FR")+" fiches parcourues, "+(Number(data.upserted_rows)||0).toLocaleString("fr-FR")+" références ajoutées. Total source : "+total.toLocaleString("fr-FR")+".";
+   if(!data.records_fetched)break;
+   page+=10;localStorage.setItem(progressKey,String(page));rounds++;
    if(data.records_fetched<1000)break;
   }
-  status.textContent=total>=10000?"Objectif atteint : "+total.toLocaleString("fr-FR")+" produits dans le catalogue.":"Import terminé pour cette session : "+total.toLocaleString("fr-FR")+" produits. Le catalogue source n’a peut-être pas encore fourni 10 000 références françaises.";
- }catch(e){status.textContent="Import interrompu : "+(e?.message||"Erreur inconnue")+". Tu peux relancer l’import, les codes-barres évitent les doublons.";}
- finally{button.disabled=false;button.textContent="Reprendre l’import vers 10 000 produits";}
+  status.textContent=total>=target?"Objectif atteint : "+total.toLocaleString("fr-FR")+" références Open Food Facts.":"Import suspendu à "+total.toLocaleString("fr-FR")+" références. La progression de page est conservée pour reprendre sans recommencer depuis le début.";
+ }catch(e){status.textContent="Import interrompu : "+(e?.message||"Erreur inconnue")+". La page de reprise est conservée.";}
+ finally{button.disabled=false;button.textContent="Reprendre l’import vers 20 000 produits";}
 }
 $("catalogue-import-start")?.addEventListener("click",importCatalogueToTarget);
+async function refreshCatalogueImportCount(){
+ const count=$("catalogue-import-count");if(!count)return;
+ const {count:total,error}=await db.from("catalog_products").select("id",{count:"exact",head:true}).eq("dataset_key","openfoodfacts_odbl");
+ if(error){count.textContent="Comptage indisponible";return;}
+ count.textContent=(total||0).toLocaleString("fr-FR")+" / 20 000";
+}
