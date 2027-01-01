@@ -26,7 +26,7 @@ async function loadPartnerStores(){
   storeList.innerHTML=data.map(store=>{
    const kind=store.location_type==="restaurant"?"Restaurant & carte":store.location_type==="supermarket"?"Supermarché":"Commerce local";
    const desc=store.location_type==="restaurant"?"Consulter la carte et les prix disponibles.":"Parcourir les références et les prix vérifiés.";
-   return '<a class="store-card" href="./store-catalog.html?name='+encodeURIComponent(store.name)+'"><span class="store-open">'+escapeText(kind)+'</span><h3>'+escapeText(store.name)+'</h3><p>'+escapeText(desc)+'</p><div class="store-city">📍 '+escapeText([store.address,store.postal_code,store.city].filter(Boolean).join(", "))+'</div><span class="store-open">'+(store.verification_status==="verified"?"Informations vérifiées":"Référencé · catalogue en constitution")+'</span></a>';
+   return '<a class="store-card" href="./store-catalog.html?layout=products-v2&name='+encodeURIComponent(store.name)+'"><span class="store-open">'+escapeText(kind)+'</span><h3>'+escapeText(store.name)+'</h3><p>'+escapeText(desc)+'</p><div class="store-city">📍 '+escapeText([store.address,store.postal_code,store.city].filter(Boolean).join(", "))+'</div><span class="store-open">'+(store.verification_status==="verified"?"Informations vérifiées":"Référencé · catalogue en constitution")+'</span></a>';
   }).join("");
  }catch(error){console.warn("Annuaire local LIVZOO:",error);storeList.innerHTML='<div class="store-empty">Impossible de charger le répertoire local. Vérifie la connexion et réessaie.</div>';}
 }
